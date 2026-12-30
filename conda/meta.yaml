@@ -1,0 +1,32 @@
+package:
+  name: deepcarskit
+  version: 3.0.0
+
+source:
+  path: ../
+
+requirements:
+  host:
+    - python >=3.9,<3.10
+    - setuptools
+  run:
+    - python >=3.9,<3.10
+    - numpy >=1.20,<1.24
+    - pytorch >=1.13.1,<2.9
+    - scipy ==1.6.0
+    - pandas >=1.4,<2
+    - tqdm >=4.48.2,<5
+    - colorlog ==4.7.2
+    - colorama ==0.4.4
+    - scikit-learn >=1.0,<1.7
+    - pyyaml >=6,<7
+    - tensorboard >=2.5,<3
+    - recbole ==1.0.1
+test:
+  imports:
+    - deepcarskit
+
+about:
+  home: https://github.com/irecsys/DeepCARSKit
+  license: MIT
+  summary: "A Deep Learning Based Context-Aware Recommendation Library"

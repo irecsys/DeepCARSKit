@@ -1,0 +1,339 @@
+# DeepCARSKit 3.0.0. Shipped configuration.
+# Each comment gives the type, library default and task/model scope.
+# Both = ranking and rating. All = all eight models. Values below override defaults.
+# Use true or false for booleans. Strings must be nonempty unless null is allowed.
+
+# --- Local data and labels ---
+# field_separator (string, default ",", Both/all)
+# Separate fields with one character. Quote commas or use a double-quoted tab escape.
+field_separator: ","
+# seq_separator (string, default space, Both/all)
+# Nonempty separator inside sequence columns. The fold encoder supports scalar token and float
+# columns.
+seq_separator: " "
+# dataset (string, default depaulmovie, Both/all)
+# One local directory name without path separators. Use depaulmovie, tripadvisor or your own
+# dataset with a matching .inter file.
+dataset: depaulmovie
+# USER_ID_FIELD (string, default user_id, Both/all)
+# Nonempty token column identifying a user.
+USER_ID_FIELD: user_id
+# ITEM_ID_FIELD (string, default item_id, Both/all)
+# Nonempty token column identifying an item.
+ITEM_ID_FIELD: item_id
+# RATING_FIELD (string, default rating, Both/all)
+# Numeric observation column. If renamed, supply the matching threshold key.
+RATING_FIELD: rating
+# CONTEXT_SITUATION_FIELD (string, default contexts, Both/all)
+# Token for the complete situation. It must agree with the individual conditions.
+CONTEXT_SITUATION_FIELD: contexts
+# USER_CONTEXT_FIELD (string, default uc_id, Both/all)
+# Composite user and situation token for grouping queries and masking history.
+USER_CONTEXT_FIELD: uc_id
+# LABEL_FIELD (string, default label, Top-N/all)
+# Name of the generated binary target. Keep it distinct from the rating column.
+LABEL_FIELD: label
+# load_col (null or map, default null, Both/all)
+# Read all columns with null. Otherwise map a source such as inter to a nonempty list of column
+# names or "*" for all.
+load_col: null
+# threshold (map, default {rating: 3}, Both/all)
+# Map the rating field to a finite inclusive cutoff for labels, validation draws and rating AUC.
+threshold:
+  # threshold.rating (number, default 3, Both/all)
+  # A rating at or above this finite value is positive. The rating task still fits raw values.
+  rating: 3
+# neg_sampling (null, default null, Both/all)
+# Only null is supported. Train on observed records without sampled negatives.
+neg_sampling: null
+
+# --- Devices, caching and reproducibility ---
+# gpu_id (integer or string, default 0, Both/all)
+# Nonnegative CUDA device index or quoted decimal digits. Applied before CUDA probing.
+gpu_id: 0
+# use_gpu (bool, default true, Both/all)
+# True requests CUDA with CPU fallback. False selects CPU.
+use_gpu: true
+# show_progress (bool, default false, Both/all)
+# True displays progress bars. False suppresses them.
+show_progress: false
+# save_dataset (bool, default false, Both/all)
+# True saves a dataset cache. False skips that file. Only load trusted local caches.
+save_dataset: false
+# save_dataloaders (bool, default false, Both/all)
+# True caches FIT and VALID loaders per fold. False disables loader caching.
+save_dataloaders: false
+# seed (integer, default 2022, Both/all)
+# Training randomness. Use a nonnegative value with seed plus fold count below 2^32. Keep
+# split_seed fixed to reuse partitions.
+seed: 2022
+# split_seed (integer, default 2022, Both/all)
+# Outer assignments and inner VALID draws. Nonnegative, plus fold count below 2^32. Independent
+# of training.
+split_seed: 2022
+# threads_per_process (null or integer, default null, Both/all)
+# Null divides CPUs by CV workers, rounded down with minimum one. A positive integer sets
+# threads per worker.
+threads_per_process: null
+
+# --- Model and optimization ---
+# model (string, default NeuCMF0w, Both/all)
+# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii
+# FM uses linear and pairwise terms. DeepFM adds an MLP. NeuCMF suffixes describe MF then MLP
+# context inputs. 0 excludes context, i uses individual conditions, w uses the whole situation.
+model: NeuCMF0w
+# epochs (integer, default 50, Both/all)
+# Positive upper limit on passes over FIT. Early stopping may finish sooner.
+epochs: 50
+# train_batch_size (integer, default 500, Both/all)
+# Positive number of FIT interactions per optimizer batch.
+train_batch_size: 500
+# eval_batch_size (integer, default 409600, Both/all)
+# Positive evaluation budget in scores. Ranking batches contain whole queries.
+eval_batch_size: 409600
+# learner (string, default adam, Both/all)
+# Choices = adam sgd adagrad rmsprop
+# Adam uses adaptive moments, SGD uses a gradient step, Adagrad accumulates squared gradients
+# and RMSprop smooths them. Names ignore case.
+learner: adam
+# learning_rate (number, default 0.01, Both/all)
+# Finite positive optimizer step size.
+learning_rate: 0.01
+# weight_decay (number, default 0.0, Both/all)
+# Finite nonnegative optimizer regularization strength. Zero disables decay.
+weight_decay: 0.0
+# stopping_step (integer, default 10, Both/all)
+# Positive patience counts VALID evaluations without strict improvement. Ties keep the earlier
+# epoch. A nonpositive value disables early stopping.
+stopping_step: 10
+# clip_grad_norm (null or map, default null, Both/all)
+# Null disables gradient clipping. Otherwise supply finite positive max_norm and optional
+# positive norm_type (default 2 for Euclidean norm).
+clip_grad_norm: null
+
+# --- Architecture ---
+# mf_embedding_size (integer, default 64, Both/NeuCMF)
+# Positive width for MF vectors when mf_train is true.
+mf_embedding_size: 64
+# mlp_embedding_size (integer, default 64, Both/NeuCMF)
+# Positive width for MLP input vectors when mlp_train is true.
+mlp_embedding_size: 64
+# mlp_hidden_size (list, default [128, 64, 32], Both/DeepFM and NeuCMF)
+# Nonempty list of positive layer widths in order, for the active MLP.
+mlp_hidden_size: [128, 64, 32]
+# dropout_prob (number, default 0.1, Both/DeepFM and NeuCMF)
+# MLP dropout probability in [0, 1]. Zero retains every activation and one drops all during
+# training.
+dropout_prob: 0.1
+# use_bias (bool, default false, Both/NeuCMF)
+# False follows the papers. True adds user, item and context biases before activation. Mode i
+# sums condition biases and w uses one situation bias. The rating intercept starts at the FIT
+# mean when enabled. FM and DeepFM reject true.
+use_bias: false
+# mf_train (bool, default true, Both/NeuCMF)
+# True builds the MF branch. False omits it and requires mlp_train.
+mf_train: true
+# mlp_train (bool, default true, Both/NeuCMF)
+# True builds the MLP branch. False omits it and requires mf_train.
+mlp_train: true
+# embedding_size (integer, default 64, Both/FM and DeepFM)
+# Positive size of the embedding shared by field interactions and any deep branch.
+embedding_size: 64
+
+# --- Outer partitions and inner validation ---
+# eval_args (map, default within-user CV 5, Both/all)
+# Outer protocol and inner validation settings. Override individual keys recursively.
+eval_args:
+  # eval_args.split (map, default {CV: 5, num_processes: 1}, Both/all)
+  # Choices = CV RS
+  # Choose CV for rotating folds or RS for one holdout. Switching strategies replaces the split
+  # mapping. LS and three-way ratios are unsupported.
+  # eval_args.split.CV (integer, default 5, Both/all)
+  # At least two folds. With group_by user, rotate each user's shuffled interactions from a
+  # seeded start. Singletons stay in training.
+  # eval_args.split.num_processes (integer, default 1, Both/all)
+  # CV only. One runs serially. Larger positive integers spawn workers. Omit with RS.
+  # eval_args.split.RS (list, default absent, Both/all)
+  # Two positive finite weights for outer training and holdout, e.g. {RS: [0.8, 0.2]}. Do not
+  # combine with CV or num_processes.
+  split: {CV: 5, num_processes: 1}
+  # eval_args.group_by (string or null, default user, Both/all)
+  # Choices = user cold_user none null
+  # user splits within each user (validated). cold_user holds out whole users in CV only. none
+  # or null pools all rows.
+  group_by: user
+  # eval_args.valid_strategy (string, default task dependent, Both/all)
+  # Choices = positive_loo rating_loo positive_plus_rating ratio
+  # Omit to select positive_loo for topn_bce or rating_loo for rating. Each user needs at least
+  # two outer-training rows. positive_loo draws one random positive across all situations for
+  # ranking-focused selection. rating_loo draws one rating of any value for rating prediction
+  # and one positive for Top-N. positive_plus_rating draws one positive and, only for rating
+  # users with at least three records, one more random rating from remaining rows. Use it for
+  # the historical mixed sample. ratio requests a per-user fraction of all rows for rating or
+  # positives for ranking, subject to availability. Draws use split_seed, keep one FIT row per
+  # user, item, condition in each dimension and situation, retry without replacement and count
+  # impossible draws as skips.
+  # To override the task default, uncomment and select a strategy.
+  # valid_strategy: positive_loo
+  # eval_args.valid_ratio (number, default 0.1, Both/all)
+  # For ratio only. A fraction strictly between zero and one of each user's outer training size,
+  # rounded down and limited to one through size minus one before filtering.
+  valid_ratio: 0.1
+  # eval_args.mode (string, default labeled, Both/all)
+  # Choices = labeled
+  # Only labeled is supported. Use observed labels and the warm catalog for ranking.
+  mode: labeled
+  # eval_args.order (string, default RO, Both/all)
+  # Choices = RO TO
+  # RO shuffles with split_seed. TO orders by TIME_FIELD for RS only and requires that field.
+  # Whole-user CV uses disjoint groups.
+  order: RO
+# output_preset (string, default topn_bce, Both/all)
+# Choices = topn_bce rating
+# topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and
+# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax is rejected in 3.0.
+# ranking (bool, default preset, Both/all)
+# True for topn_bce and false for rating. Omit to follow output_preset.
+# threshold_to_binary_label (bool, default preset, Both/all)
+# True for topn_bce and false for rating. Omit to use the preset.
+# loss (string, default preset, Both/all)
+# Choices = bce mse
+# bce for binary ranking, mse for raw rating. Other pairings fail validation.
+# out_activation (string, default preset, Both/all)
+# Choices = sigmoid leakyrelu relu gelu identity
+# topn_bce requires sigmoid. Rating accepts leakyrelu (default), relu, gelu or identity for a
+# linear output. Tanh and rating sigmoid are rejected.
+output_preset: topn_bce
+# ranking_valid_metric (string, default Recall@10, Top-N/all)
+# Maximize a listed ranking metric at a configured K, written Name@K. Use unrounded protocol A
+# means for selection.
+ranking_valid_metric: Recall@10
+# ranking_metrics (list, default [Precision, Recall, NDCG, MRR, MAP], Top-N/all)
+# Choices = Precision Recall Hit MAP NDCG MRR
+# Nonempty distinct names ignoring case. Precision measures hits per K, Recall the share of
+# positives found, NDCG discounted gain, MRR reciprocal first rank, MAP average precision and
+# Hit any match. Precision and Recall together also produce F1.
+ranking_metrics: [Precision, Recall, NDCG, MRR, MAP]
+# topk (integer or list, default [10, 20, 30], Top-N/all)
+# One positive integer or distinct positive cutoffs. Short candidate lists are padded with
+# misses, keeping K fixed. Include the cutoff of ranking_valid_metric.
+topk: [10, 20, 30]
+# err_valid_metric (string, default MAE, Rating/all)
+# Choose a reported error metric to minimize (MAE, RMSE) or AUC to maximize. VALID uses raw
+# scores.
+err_valid_metric: MAE
+# err_metrics (list, default [MAE, RMSE, AUC], Rating/all)
+# Choices = MAE RMSE AUC
+# Nonempty distinct names ignoring case. MAE is mean absolute error and RMSE is root mean
+# squared error on warm rows. AUC measures threshold discrimination on all raw scores.
+err_metrics: [MAE, RMSE, AUC]
+
+# --- Training diagnostics ---
+# diagnostics (map, default enabled, Both/all)
+# Report training signals without changing model updates, selection or scores.
+diagnostics:
+  # diagnostics.enabled (bool, default true, Both/all)
+  # True reports optional warnings. False suppresses them. A non-finite loss still stops the
+  # fold.
+  enabled: true
+  # diagnostics.early_peak_epoch (integer, default 5, Both/all)
+  # Nonnegative last one-based epoch considered early for a stopped fold. Zero disables this
+  # warning.
+  early_peak_epoch: 5
+  # diagnostics.min_rel_improvement (number, default 0.01, Both/all)
+  # Finite nonnegative minimum relative improvement from the first evaluation, checked with at
+  # least two evaluations.
+  min_rel_improvement: 0.01
+  # diagnostics.loss_tail_frac (number, default 0.1, Both/all)
+  # Last fraction of epochs in (0, 1] for the loss trend, using at least two observations when
+  # available.
+  loss_tail_frac: 0.1
+  # diagnostics.loss_tail_drop (number, default 0.05, Both/all)
+  # Relative decline in [0, 1]. A larger drop warns if training reached its limit.
+  loss_tail_drop: 0.05
+  # diagnostics.collapse_std (number, default 1e-6, Both/all)
+  # Finite nonnegative lower bound on prediction spread, the median per-query deviation for
+  # ranking or the rating standard deviation.
+  collapse_std: 1e-6
+
+# --- Output and reporting ---
+# metric_decimal_place (integer, default 4, Top-N/all)
+# Nonnegative decimal places for Protocol B display. Stored metrics keep their precision.
+metric_decimal_place: 4
+# output_dir (string, default ./runs_out, Both/all)
+# Nonempty root for dataset/model/run-id directories. Strict VALID improvements update
+# best_index.json and best/dataset/model/metric with config.yaml, run.log and best.json.
+output_dir: ./runs_out
+# evaluate_test (bool, default true, Both/all)
+# True scores the selected state once per TEST fold. False builds only FIT and VALID and omits
+# TEST scores and exports.
+evaluate_test: true
+# save_per_query_metrics (bool, default false, Top-N/all)
+# True writes paired TEST query, skipped-query and per-user gzip CSVs. False skips these tables.
+save_per_query_metrics: false
+# save_rating_predictions (bool, default false, Rating/all)
+# True writes raw and reported TEST predictions plus warm error tables. False skips these
+# tables.
+save_rating_predictions: false
+# save_per_uc_metrics (bool, default false, Top-N/all)
+# True saves per-user-context CSVs and enables Protocol B conversion. False skips this legacy
+# conversion path.
+save_per_uc_metrics: false
+
+# --- Additional recognized options (comments only) ---
+# These names are documented for reference. Leave reserved names unset.
+# eval_step (integer, default 1, Both/all)
+# Positive interval in epochs between VALID checks. A nonpositive value checks only at the final
+# epoch. Use an interval within the budget for selection.
+# encoding (string, default utf-8, Both/all)
+# Any registered Python text codec for the local dataset.
+# data_path (string, default dataset, Both/all)
+# Nonempty parent directory containing the dataset subdirectory.
+# TIME_FIELD (string, default timestamp, Both/all)
+# Nonempty ordering column name used by temporal RS.
+# reproducibility (bool, default true, Both/all)
+# True requests deterministic backend settings. False permits optimized nondeterministic
+# kernels.
+# shuffle (bool, default true, Both/all)
+# True shuffles FIT each epoch. False preserves loader order.
+# unload_col (null or map, default null, Both/all)
+# Null excludes no columns. Map each source to a list of columns to drop. The validator also
+# accepts "*". Avoid overlap with load_col.
+# seq_len (null or map, default null, Both/all)
+# Optional map of field names to positive maximum lengths. Scalar features are required by the
+# fold encoder.
+# additional_feat_suffix (null or list, default null, Both/all)
+# Optional nonempty list of additional local feature suffixes for the data reader.
+# normalize_field (null or list, default null, Both/all)
+# Optional nonempty list of numeric metadata columns to scale using FIT. Do not combine with
+# normalize_all.
+# normalize_all (bool or null, default null, Both/all)
+# True scales eligible numeric columns from FIT. False or null disables global scaling. The
+# active target is protected.
+# val_interval (null or map, default null, Both/all)
+# Optional map from numeric fields to intervals such as "[1,5]". Use brackets for included
+# endpoints, parentheses for excluded endpoints and a semicolon for a union.
+# rm_dup_inter (string or null, default null, Both/all)
+# Choices = null first last
+# Average duplicate ratings for each user-context-item. Null keeps the first row in source
+# order. first and last choose the retained metadata after sorting by time if present.
+# filter_inter_by_user_or_item (bool, default true, Both/all)
+# True restricts interactions to IDs in provided side tables. False skips this filter.
+# user_inter_num_interval (string, default [0,inf), Both/all)
+# Allowed user record counts as intervals. Use [ or ] for inclusive endpoints and ( or ) for
+# exclusive endpoints.
+# item_inter_num_interval (string, default [0,inf), Both/all)
+# Allowed item record counts using the same interval syntax.
+# alias_of_user_id (null or list, default null, Both/all)
+# Optional nonempty list of token fields registered as user ID aliases.
+# alias_of_item_id (null or list, default null, Both/all)
+# Optional nonempty list of token fields registered as item ID aliases.
+# benchmark_filename (null, default null, Both/all)
+# Only null is supported. The library constructs its own partitions.
+# use_pretrain (bool, default false, Both/NeuCMF)
+# Only false is supported. Train from initialization.
+# double_tower (bool, default false, Both/all)
+# Only false is supported for these eight models.
+# checkpoint_dir (string, default saved, Both/all)
+# Reserved RecBole input. The runner rejects a user override and selects a per-fold location.
+# Set output_dir instead.

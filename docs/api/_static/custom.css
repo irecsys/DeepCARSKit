@@ -1,0 +1,21 @@
+body { color: #142b42; font-family: system-ui, sans-serif; line-height: 1.6; }
+div.body { color: #253d50; font-size: 16px; padding: 0 2.2rem; }
+div.body h1, div.body h2, div.body h3, div.sphinxsidebar h1, div.sphinxsidebar h3 {
+    color: #133752; font-family: system-ui, sans-serif; line-height: 1.2; font-weight: 650;
+}
+div.body h1 { font-size: 2rem; }
+div.body h2 { font-size: 1.3rem; margin-top: 2.4rem; }
+div.sphinxsidebar { font-size: 14px; overflow-wrap: anywhere; }
+div.sphinxsidebar a, div.body a { color: #06665d; }
+div.body dt.sig {
+    background: #eef5fa; border-left: 3px solid #13786d; padding: .55rem .8rem;
+    margin-top: 1.5rem; line-height: 1.5; overflow-wrap: anywhere;
+}
+div.body dd { margin-inline-start: 1rem; }
+div.body dt:target { background: #fff0ce; }
+div.body code, div.body pre { font-family: ui-monospace, monospace; }
+div.body p, div.body div, div.body h2 { overflow-wrap: anywhere; }
+@media screen and (max-width: 875px) {
+    div.body { padding: 0 1rem; }
+    div.sphinxsidebar { background: #eef5fa; }
+}

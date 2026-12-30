@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Models and layers &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Training and diagnostics" href="trainer.html" />
+    <link rel="prev" title="Data and splitting" href="data.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="data.html" title="Previous document">Data and splitting</a>
+        </li>
+        <li>
+          <a href="trainer.html" title="Next document">Training and diagnostics</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="models-and-layers">
+<h1>Models and layers<a class="headerlink" href="#models-and-layers" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.model">
+<span id="deepcarskit-model"></span><h2>deepcarskit.model<a class="headerlink" href="#module-deepcarskit.model" title="Link to this heading">¶</a></h2>
+<p>Define the context-aware models available to the experiment API.</p>
+</section>
+<section id="module-deepcarskit.model.ae">
+<span id="deepcarskit-model-ae"></span><h2>deepcarskit.model.ae<a class="headerlink" href="#module-deepcarskit.model.ae" title="Link to this heading">¶</a></h2>
+<p>Reserve the autoencoder namespace for model extensions.</p>
+</section>
+<section id="module-deepcarskit.model.context_recommender">
+<span id="deepcarskit-model-context-recommender"></span><h2>deepcarskit.model.context_recommender<a class="headerlink" href="#module-deepcarskit.model.context_recommender" title="Link to this heading">¶</a></h2>
+<p>Define the common target, embedding and scoring operations for CARS models.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.context_recommender.</span></span><span class="sig-name descname"><span class="pre">ContextRecommender</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender" title="Link to this definition">¶</a></dt>
+<dd><p>Connect RecBole interactions to FIT vocabularies and explicit task targets.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.type">
+<span class="sig-name descname"><span class="pre">type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Select the rating or label field and allocate FM tables only for FM models.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.embed_float_fields">
+<span class="sig-name descname"><span class="pre">embed_float_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">float_fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.embed_float_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Scale numeric feature embeddings by their input values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>float_fields</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Numeric columns of shape (batch,
+fields), if present.</p></li>
+<li><p><strong>embed</strong> (<em>bool</em>) – Apply learned feature weights when True or pass the input
+through when False. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor or None</em> – Weighted columns or the unchanged input.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.getContextSituationList">
+<span class="sig-name descname"><span class="pre">getContextSituationList</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_dims</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.getContextSituationList" title="Link to this definition">¶</a></dt>
+<dd><p>Stack condition IDs in model order on the configured device.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p></li>
+<li><p><strong>context_dims</strong> (<em>sequence</em>) – Atomic field names in model order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – IDs with dimensions first and examples second.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.getContextSituationDict">
+<span class="sig-name descname"><span class="pre">getContextSituationDict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_dims</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.getContextSituationDict" title="Link to this definition">¶</a></dt>
+<dd><p>Index the input tensors by atomic context name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p></li>
+<li><p><strong>context_dims</strong> (<em>sequence</em>) – Atomic field names in model order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – A tensor for each supplied field name.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.embed_token_fields">
+<span class="sig-name descname"><span class="pre">embed_token_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token_fields</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.embed_token_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Look up embeddings in the joint token table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>token_fields</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Integer IDs of shape (batch, fields).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor or None</em> – Batch by field by embedding, or None for missing input.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.embed_token_seq_fields">
+<span class="sig-name descname"><span class="pre">embed_token_seq_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token_seq_fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mean'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.embed_token_seq_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Reduce padded sequences to one embedding per field.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>token_seq_fields</strong> (<em>list</em>) – Per-field matrices of padded token IDs, one row per
+example.</p></li>
+<li><p><strong>mode</strong> (<em>str</em>) – Pool non-padding embeddings by mean, max or sum. Defaults to
+<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor or None</em> – Pooled vectors along the field axis, if present.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.double_tower_embed_input_fields">
+<span class="sig-name descname"><span class="pre">double_tower_embed_input_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.double_tower_embed_input_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Split embedded features between the user and item towers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p><em>tuple</em> –</p>
+<dl class="simple">
+<dt>Sparse and dense user embeddings followed by the corresponding item</dt><dd><p>embeddings.</p>
+</dd>
+</dl>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.concat_embed_input_fields">
+<span class="sig-name descname"><span class="pre">concat_embed_input_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.concat_embed_input_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Combine sparse and dense embeddings along the field axis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Feature vectors grouped by example.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.embed_input_fields">
+<span class="sig-name descname"><span class="pre">embed_input_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.embed_input_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Gather field embeddings from the current interaction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Sparse and dense embedding tensors, with None for an absent group.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.fms">
+<span id="deepcarskit-model-fms"></span><h2>deepcarskit.model.fms<a class="headerlink" href="#module-deepcarskit.model.fms" title="Link to this heading">¶</a></h2>
+<p>Implement FM and DeepFM using individual context fields.</p>
+</section>
+<section id="module-deepcarskit.model.fms.deepfm">
+<span id="deepcarskit-model-fms-deepfm"></span><h2>deepcarskit.model.fms.deepfm<a class="headerlink" href="#module-deepcarskit.model.fms.deepfm" title="Link to this heading">¶</a></h2>
+<p>Implement DeepFM for context-aware recommendation.</p>
+<section id="references">
+<h3>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h3>
+<p>Huifeng Guo et al. “DeepFM: A Factorization-Machine based Neural Network for CTR Prediction.” in IJCAI 2017.</p>
+</section>
+<section id="notes">
+<h3>Notes<a class="headerlink" href="#notes" title="Link to this heading">¶</a></h3>
+<p>Share field embeddings between the factorization machine and an MLP.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.fms.deepfm.</span></span><span class="sig-name descname"><span class="pre">DeepFM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM" title="Link to this definition">¶</a></dt>
+<dd><p>Share field embeddings between the factorization machine and an MLP.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The FM path uses <code class="docutils literal notranslate"><span class="pre">double_tower</span></code> set to false. It takes the user, item
+and atomic context fields, excluding composite keys and targets.
+The MLP uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>.</p>
+<p>Huifeng Guo et al. “DeepFM: A Factorization-Machine based Neural Network for CTR Prediction.” in IJCAI 2017.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize the FM terms from the training field vocabulary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.fms.fm">
+<span id="deepcarskit-model-fms-fm"></span><h2>deepcarskit.model.fms.fm<a class="headerlink" href="#module-deepcarskit.model.fms.fm" title="Link to this heading">¶</a></h2>
+<p>Implement FM for context-aware recommendation.</p>
+<section id="id1">
+<h3>References<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<p>Steffen Rendle et al. “Factorization Machines.” in ICDM 2010.</p>
+</section>
+<section id="id2">
+<h3>Notes<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<p>Combine first-order weights and pairwise interactions over individual fields.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.fms.fm.</span></span><span class="sig-name descname"><span class="pre">FM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM" title="Link to this definition">¶</a></dt>
+<dd><p>Combine first-order weights and pairwise interactions over individual fields.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The FM path uses <code class="docutils literal notranslate"><span class="pre">double_tower</span></code> set to false. It takes the user, item
+and atomic context fields, excluding composite keys and targets.</p>
+<p>Steffen Rendle et al. “Factorization Machines.” in ICDM 2010.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize the FM terms from the training field vocabulary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.layers">
+<span id="deepcarskit-model-layers"></span><h2>deepcarskit.model.layers<a class="headerlink" href="#module-deepcarskit.model.layers" title="Link to this heading">¶</a></h2>
+<p>Define context-aware embedding lookups and the first-order FM term.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.fm_fields">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.model.layers.</span></span><span class="sig-name descname"><span class="pre">fm_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.fm_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Select user, item and individual condition fields for both FM terms.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Ordered field names excluding targets and composite query identifiers.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.ContextEmbedding">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.layers.</span></span><span class="sig-name descname"><span class="pre">ContextEmbedding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.ContextEmbedding" title="Link to this definition">¶</a></dt>
+<dd><p>Map PAD and UNK to one fixed zero vector.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.ContextEmbedding.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.ContextEmbedding.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Reserve index zero as the shared padding vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>) – Vocabulary size including PAD and UNK, at least two.</p></li>
+<li><p><strong>width</strong> (<em>int</em>) – Positive embedding dimension.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.ContextEmbedding.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">indices</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.ContextEmbedding.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Map unknown IDs to padding before the standard embedding lookup.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>indices</strong> (<em>torch.Tensor</em>) – Integer context IDs with 0 for PAD and 1 for UNK.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Input shape with the embedding width appended.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMEmbedding">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.layers.</span></span><span class="sig-name descname"><span class="pre">FMEmbedding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offsets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_columns</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMEmbedding" title="Link to this definition">¶</a></dt>
+<dd><p>Store field-local token embeddings in one offset table.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMEmbedding.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offsets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_columns</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMEmbedding.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Register offsets and context flags as device-aware buffers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dims</strong> (<em>sequence</em>) – Vocabulary sizes for each field including reserved rows.</p></li>
+<li><p><strong>offsets</strong> (<em>sequence</em>) – Starting row of each field in the combined embedding
+table.</p></li>
+<li><p><strong>width</strong> (<em>int</em>) – Positive embedding dimension.</p></li>
+<li><p><strong>context_columns</strong> (<em>sequence</em>) – Boolean flag for each atomic context field.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMEmbedding.zero_context_rows">
+<span class="sig-name descname"><span class="pre">zero_context_rows</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMEmbedding.zero_context_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the two reserved rows of each context field after initialization.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Updates embedding weights without tracking gradients.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMEmbedding.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMEmbedding.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Translate field IDs to offsets and mask reserved context values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>values</strong> (<em>torch.Tensor</em>) – Local integer IDs of shape (batch, fields).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Vectors of shape (batch, fields, width).</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMFirstOrderLinear">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.layers.</span></span><span class="sig-name descname"><span class="pre">FMFirstOrderLinear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMFirstOrderLinear" title="Link to this definition">¶</a></dt>
+<dd><p>Restrict the RecBole linear term to user, item and atomic context fields.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMFirstOrderLinear.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMFirstOrderLinear.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Construct the first-order tables with the same field order as the FM interaction term.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+<li><p><strong>output_dim</strong> (<em>int</em>) – Positive number of linear output channels. Defaults to
+<code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.layers.FMFirstOrderLinear.embed_float_fields">
+<span class="sig-name descname"><span class="pre">embed_float_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">float_fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">embed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.layers.FMFirstOrderLinear.embed_float_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Sum weighted numeric columns on the input device.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>float_fields</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Numeric columns of shape (batch,
+fields), if present.</p></li>
+<li><p><strong>embed</strong> (<em>bool</em>) – Apply learned feature weights when True or pass the input
+through when False. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor or None</em> – Linear contribution per example or unmodified input.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf">
+<span id="deepcarskit-model-neucf"></span><h2>deepcarskit.model.neucf<a class="headerlink" href="#module-deepcarskit.model.neucf" title="Link to this heading">¶</a></h2>
+<p>Implement six combinations of MF and MLP context fusion.</p>
+</section>
+<section id="module-deepcarskit.model.neucf.neucmf0i">
+<span id="deepcarskit-model-neucf-neucmf0i"></span><h2>deepcarskit.model.neucf.neucmf0i<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmf0i" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMF0i for context-aware recommendation.</p>
+<section id="id3">
+<h3>References<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+</section>
+<section id="id4">
+<h3>Notes<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p>Concatenate the atomic condition vectors in the MLP only.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmf0i.</span></span><span class="sig-name descname"><span class="pre">NeuCMF0i</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i" title="Link to this definition">¶</a></dt>
+<dd><p>Concatenate the atomic condition vectors in the MLP only.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation_list</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation_list</strong> (<em>torch.Tensor</em>) – Atomic IDs of shape (dimensions,
+batch) in dataset order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neucmf0w">
+<span id="deepcarskit-model-neucf-neucmf0w"></span><h2>deepcarskit.model.neucf.neucmf0w<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmf0w" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMF0w for context-aware recommendation.</p>
+<section id="id5">
+<h3>References<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
+<p>Unger, M., Tuzhilin, A., &amp; Livne, A. (2020). Context-aware recommendations based on deep learning frameworks. ACM Transactions on Management Information Systems (TMIS), 11(2), 1-15.</p>
+</section>
+<section id="id6">
+<h3>Notes<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<p>Append one situation embedding to the MLP inputs only.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmf0w.</span></span><span class="sig-name descname"><span class="pre">NeuCMF0w</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w" title="Link to this definition">¶</a></dt>
+<dd><p>Append one situation embedding to the MLP inputs only.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Unger, M., Tuzhilin, A., &amp; Livne, A. (2020). Context-aware recommendations based on deep learning frameworks. ACM Transactions on Management Information Systems (TMIS), 11(2), 1-15.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation</strong> (<em>torch.Tensor</em>) – One encoded situation ID per row.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neucmfi0">
+<span id="deepcarskit-model-neucf-neucmfi0"></span><h2>deepcarskit.model.neucf.neucmfi0<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmfi0" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMFi0 for context-aware recommendation.</p>
+<section id="id7">
+<h3>References<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+</section>
+<section id="id8">
+<h3>Notes<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+<p>Apply mean-pooled condition embeddings to the MF tower only.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfi0.</span></span><span class="sig-name descname"><span class="pre">NeuCMFi0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0" title="Link to this definition">¶</a></dt>
+<dd><p>Apply mean-pooled condition embeddings to the MF tower only.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation_list</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation_list</strong> (<em>torch.Tensor</em>) – Atomic IDs of shape (dimensions,
+batch) in dataset order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neucmfii">
+<span id="deepcarskit-model-neucf-neucmfii"></span><h2>deepcarskit.model.neucf.neucmfii<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmfii" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMFii for context-aware recommendation.</p>
+<section id="id9">
+<h3>References<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+</section>
+<section id="id10">
+<h3>Notes<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<p>Use mean-pooled condition embeddings in both the MF and MLP towers.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfii.</span></span><span class="sig-name descname"><span class="pre">NeuCMFii</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii" title="Link to this definition">¶</a></dt>
+<dd><p>Use mean-pooled condition embeddings in both the MF and MLP towers.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation_list</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation_list</strong> (<em>torch.Tensor</em>) – Atomic IDs of shape (dimensions,
+batch) in dataset order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neucmfw0">
+<span id="deepcarskit-model-neucf-neucmfw0"></span><h2>deepcarskit.model.neucf.neucmfw0<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmfw0" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMFw0 for context-aware recommendation.</p>
+<section id="id11">
+<h3>References<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+</section>
+<section id="id12">
+<h3>Notes<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
+<p>Use a whole-situation embedding in the MF tower only.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfw0.</span></span><span class="sig-name descname"><span class="pre">NeuCMFw0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0" title="Link to this definition">¶</a></dt>
+<dd><p>Use a whole-situation embedding in the MF tower only.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation</strong> (<em>torch.Tensor</em>) – One encoded situation ID per row.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neucmfww">
+<span id="deepcarskit-model-neucf-neucmfww"></span><h2>deepcarskit.model.neucf.neucmfww<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmfww" title="Link to this heading">¶</a></h2>
+<p>Implement NeuCMFww for context-aware recommendation.</p>
+<section id="id13">
+<h3>References<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h3>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+</section>
+<section id="id14">
+<h3>Notes<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h3>
+<p>Represent the whole situation separately in the MF and MLP towers.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfww.</span></span><span class="sig-name descname"><span class="pre">NeuCMFww</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww" title="Link to this definition">¶</a></dt>
+<dd><p>Represent the whole situation separately in the MF and MLP towers.</p>
+<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
+preset fits raw ratings with MSE and a configurable output activation.
+Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
+<p>The active towers are selected by <code class="docutils literal notranslate"><span class="pre">mf_train</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_train</span></code>. Their
+widths come from <code class="docutils literal notranslate"><span class="pre">mf_embedding_size</span></code> and <code class="docutils literal notranslate"><span class="pre">mlp_embedding_size</span></code>. The MLP
+uses <code class="docutils literal notranslate"><span class="pre">mlp_hidden_size</span></code> and <code class="docutils literal notranslate"><span class="pre">dropout_prob</span></code>. Enable <code class="docutils literal notranslate"><span class="pre">use_bias</span></code> to add user,
+item and context terms before activation. Legacy <code class="docutils literal notranslate"><span class="pre">use_pretrain</span></code> stays
+false. The legacy export helper reads <code class="docutils literal notranslate"><span class="pre">mf_pretrain_path</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mlp_pretrain_path</span></code>.</p>
+<p>Yong Zheng, Gonzalo Florez Arias. “A Family of Neural Contextual Matrix Factorization Models for Context-Aware Recommendations”, ACM UMAP, 2022</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.input_type">
+<span class="sig-name descname"><span class="pre">input_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.input_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled towers and initialize context embeddings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Both MF and MLP are disabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_situation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Score each user-item pair with the supplied context and selected activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – One encoded user ID per row.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – One encoded item ID per row.</p></li>
+<li><p><strong>context_situation</strong> (<em>torch.Tensor</em>) – One encoded situation ID per row.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per example before any evaluation-time rating clipping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
+ranking or raw ratings for regression.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score interaction rows with their observed context for RecBole evaluation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated pointwise scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.dump_parameters">
+<span class="sig-name descname"><span class="pre">dump_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.dump_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Save a single active tower using its legacy pretraining path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes the model only when exactly one tower is enabled.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="data.html" title="Previous document">Data and splitting</a>
+        </li>
+        <li>
+          <a href="trainer.html" title="Next document">Training and diagnostics</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="data.html" title="previous chapter">Data and splitting</a></li>
+      <li>Next: <a href="trainer.html" title="next chapter">Training and diagnostics</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

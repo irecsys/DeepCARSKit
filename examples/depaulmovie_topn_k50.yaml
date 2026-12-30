@@ -1,0 +1,96 @@
+# DeepCARSKit 3.0.0. DePaulMovie ranking example through K = 50.
+# Each comment gives the type, library default and task/model scope.
+# Both = ranking and rating. All = all eight models. Values below override defaults.
+# Use true or false for booleans. Strings must be nonempty unless null is allowed.
+# model (string, default NeuCMF0w, Both/all)
+# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii
+# FM uses linear and pairwise terms. DeepFM adds an MLP. NeuCMF suffixes describe MF then MLP
+# context inputs. 0 excludes context, i uses individual conditions, w uses the whole situation.
+model: NeuCMF0w
+# dataset (string, default depaulmovie, Both/all)
+# One local directory name without path separators. Use depaulmovie, tripadvisor or your own
+# dataset with a matching .inter file.
+dataset: depaulmovie
+# output_preset (string, default topn_bce, Both/all)
+# Choices = topn_bce rating
+# topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and
+# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax is rejected in 3.0.
+# ranking (bool, default preset, Both/all)
+# True for topn_bce and false for rating. Omit to follow output_preset.
+# threshold_to_binary_label (bool, default preset, Both/all)
+# True for topn_bce and false for rating. Omit to use the preset.
+# loss (string, default preset, Both/all)
+# Choices = bce mse
+# bce for binary ranking, mse for raw rating. Other pairings fail validation.
+# out_activation (string, default preset, Both/all)
+# Choices = sigmoid leakyrelu relu gelu identity
+# topn_bce requires sigmoid. Rating accepts leakyrelu (default), relu, gelu or identity for a
+# linear output. Tanh and rating sigmoid are rejected.
+output_preset: topn_bce
+# use_bias (bool, default false, Both/NeuCMF)
+# False follows the papers. True adds user, item and context biases before activation. Mode i
+# sums condition biases and w uses one situation bias. The rating intercept starts at the FIT
+# mean when enabled. FM and DeepFM reject true.
+use_bias: false
+# epochs (integer, default 50, Both/all)
+# Positive upper limit on passes over FIT. Early stopping may finish sooner.
+epochs: 1
+# topk (integer or list, default [10, 20, 30], Top-N/all)
+# One positive integer or distinct positive cutoffs. Short candidate lists are padded with
+# misses, keeping K fixed. Include the cutoff of ranking_valid_metric.
+# Report the number of queries with fewer candidates than K for each cutoff.
+topk: [10, 20, 30, 40, 50]
+# seed (integer, default 2022, Both/all)
+# Training randomness. Use a nonnegative value with seed plus fold count below 2^32. Keep
+# split_seed fixed to reuse partitions.
+seed: 2022
+# use_gpu (bool, default true, Both/all)
+# True requests CUDA with CPU fallback. False selects CPU.
+use_gpu: false
+# threads_per_process (null or integer, default null, Both/all)
+# Null divides CPUs by CV workers, rounded down with minimum one. A positive integer sets
+# threads per worker.
+threads_per_process: 2
+# eval_args (map, default within-user CV 5, Both/all)
+# Outer protocol and inner validation settings. Override individual keys recursively.
+eval_args:
+  # eval_args.split (map, default {CV: 5, num_processes: 1}, Both/all)
+  # Choices = CV RS
+  # Choose CV for rotating folds or RS for one holdout. Switching strategies replaces the split
+  # mapping. LS and three-way ratios are unsupported.
+  # eval_args.split.CV (integer, default 5, Both/all)
+  # At least two folds. With group_by user, rotate each user's shuffled interactions from a
+  # seeded start. Singletons stay in training.
+  # eval_args.split.num_processes (integer, default 1, Both/all)
+  # CV only. One runs serially. Larger positive integers spawn workers. Omit with RS.
+  # eval_args.split.RS (list, default absent, Both/all)
+  # Two positive finite weights for outer training and holdout, e.g. {RS: [0.8, 0.2]}. Do not
+  # combine with CV or num_processes.
+  split: {CV: 5, num_processes: 1}
+  # eval_args.group_by (string or null, default user, Both/all)
+  # Choices = user cold_user none null
+  # user splits within each user (validated). cold_user holds out whole users in CV only. none
+  # or null pools all rows.
+  group_by: user
+  # eval_args.valid_strategy (string, default task dependent, Both/all)
+  # Choices = positive_loo rating_loo positive_plus_rating ratio
+  # Omit to select positive_loo for topn_bce or rating_loo for rating. Each user needs at least
+  # two outer-training rows. positive_loo draws one random positive across all situations for
+  # ranking-focused selection. rating_loo draws one rating of any value for rating prediction
+  # and one positive for Top-N. positive_plus_rating draws one positive and, only for rating
+  # users with at least three records, one more random rating from remaining rows. Use it for
+  # the historical mixed sample. ratio requests a per-user fraction of all rows for rating or
+  # positives for ranking, subject to availability. Draws use split_seed, keep one FIT row per
+  # user, item, condition in each dimension and situation, retry without replacement and count
+  # impossible draws as skips.
+  # To override the task default, uncomment and select a strategy.
+  # valid_strategy: positive_loo
+  # eval_args.order (string, default RO, Both/all)
+  # Choices = RO TO
+  # RO shuffles with split_seed. TO orders by TIME_FIELD for RS only and requires that field.
+  # Whole-user CV uses disjoint groups.
+  order: RO
+  # eval_args.mode (string, default labeled, Both/all)
+  # Choices = labeled
+  # Only labeled is supported. Use observed labels and the warm catalog for ranking.
+  mode: labeled

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Configuration &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Data and splitting" href="data.html" />
+    <link rel="prev" title="Running experiments" href="quick_start.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="quick_start.html" title="Previous document">Running experiments</a>
+        </li>
+        <li>
+          <a href="data.html" title="Next document">Data and splitting</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="configuration">
+<h1>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.config">
+<span id="deepcarskit-config"></span><h2>deepcarskit.config<a class="headerlink" href="#module-deepcarskit.config" title="Link to this heading">¶</a></h2>
+<p>Expose the CARS configuration, validation error and shared YAML loader.</p>
+</section>
+<section id="module-deepcarskit.config.configurator">
+<span id="deepcarskit-config-configurator"></span><h2>deepcarskit.config.configurator<a class="headerlink" href="#module-deepcarskit.config.configurator" title="Link to this heading">¶</a></h2>
+<p>Resolve RecBole defaults, CARS options and task-specific output settings.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.configurator.resolve_output">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.configurator.</span></span><span class="sig-name descname"><span class="pre">resolve_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.configurator.resolve_output" title="Link to this definition">¶</a></dt>
+<dd><p>Apply output defaults and validate all explicit task overrides.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>c</strong> (<em>dict</em>) – Merged settings for the selected task and model.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Fills missing entries in the supplied mapping.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The preset is unsupported or an explicit setting conflicts with it.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.config.configurator.CARSConfig">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.config.configurator.</span></span><span class="sig-name descname"><span class="pre">CARSConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_file_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_cli</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.configurator.CARSConfig" title="Link to this definition">¶</a></dt>
+<dd><p>Extend RecBole configuration with typed CARS keys and recursive overrides.</p>
+<p>The layers in ascending priority are RecBole defaults, CARS defaults,
+YAML files, Python settings and command-line overrides.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.config.configurator.CARSConfig.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_file_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_cli</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.configurator.CARSConfig.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve peer definitions before RecBole constructs the effective configuration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>str</em><em> or </em><em>type</em><em> or </em><em>None</em>) – One of the eight CARS model names or classes, or
+None to use configuration layers. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>dataset</strong> (<em>str</em><em> or </em><em>None</em>) – Local dataset name or None to resolve it from the
+configuration. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>config_file_list</strong> (<em>sequence</em><em> or </em><em>None</em>) – UTF-8 YAML paths in the file layer, or
+None to skip it. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>config_dict</strong> (<em>dict</em><em> or </em><em>None</em>) – Python settings overriding the file layer, or
+None for no overrides. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>read_cli</strong> (<em>bool</em>) – Read command-line overrides when True, except under test
+runners. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – User options are unknown, conflicting or invalid.</p></li>
+<li><p><strong>FileNotFoundError</strong> – A requested YAML file is unavailable.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.config.configurator.CARSConfig.validate_config">
+<span class="sig-name descname"><span class="pre">validate_config</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.configurator.CARSConfig.validate_config" title="Link to this definition">¶</a></dt>
+<dd><p>Check the supported task, split, model and execution settings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Rejects invalid configurations before constructing a dataset.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – A CARS option has an invalid type, name or value.</p></li>
+<li><p><strong>ValueError</strong> – An unsupported sampling, evaluation or pretraining setting was
+    requested.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.config.configurator.CARSConfig.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.configurator.CARSConfig.get" title="Link to this definition">¶</a></dt>
+<dd><p>Read a resolved value with a caller-supplied fallback.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>key</strong> (<em>str</em>) – Top-level setting name.</p></li>
+<li><p><strong>default</strong> (<em>object</em>) – Value to return if the name is absent. Defaults to
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>object</em> – Effective value or the fallback if absent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.config.loader">
+<span id="deepcarskit-config-loader"></span><h2>deepcarskit.config.loader<a class="headerlink" href="#module-deepcarskit.config.loader" title="Link to this heading">¶</a></h2>
+<p>Parse safe YAML with scientific notation and duplicate-key checks.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.config.loader.ConfigLoader">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.config.loader.</span></span><span class="sig-name descname"><span class="pre">ConfigLoader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.loader.ConfigLoader" title="Link to this definition">¶</a></dt>
+<dd><p>Extend the safe YAML loader to recognize RecBole-style floats.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.config.loader.ConfigLoader.construct_mapping">
+<span class="sig-name descname"><span class="pre">construct_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.loader.ConfigLoader.construct_mapping" title="Link to this definition">¶</a></dt>
+<dd><p>Build a mapping while rejecting non-string keys and conflicting repeats.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> (<em>MappingNode</em>) – YAML representation of a mapping.</p></li>
+<li><p><strong>deep</strong> (<em>bool</em>) – Construct nested objects immediately when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Constructed YAML mapping.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – A key has the wrong type or conflicting values.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.config.loader.ConfigLoader.yaml_implicit_resolvers">
+<span class="sig-name descname"><span class="pre">yaml_implicit_resolvers</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'':</span> <span class="pre">[('tag:yaml.org,2002:null',</span> <span class="pre">re.compile('^(?:</span> <span class="pre">~\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|null|Null|NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|</span> <span class="pre">)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'!':</span> <span class="pre">[('tag:yaml.org,2002:yaml',</span> <span class="pre">re.compile('^(?:!|&amp;|\\*)$'))],</span> <span class="pre">'&amp;':</span> <span class="pre">[('tag:yaml.org,2002:yaml',</span> <span class="pre">re.compile('^(?:!|&amp;|\\*)$'))],</span> <span class="pre">'*':</span> <span class="pre">[('tag:yaml.org,2002:yaml',</span> <span class="pre">re.compile('^(?:!|&amp;|\\*)$'))],</span> <span class="pre">'+':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'-':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'.':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'0':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'1':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'2':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'3':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'4':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'5':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'6':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'7':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'8':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'9':</span> <span class="pre">[('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^(?:[-+]?(?:[0-9][0-9_]*)\\.[0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|\\.[0-9][0-9_]*(?:[eE][-+][0-9]+)?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">,</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:int',</span> <span class="pre">re.compile('^(?:[-+]?0b[0-1_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0[0-7_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?(?:0|[1-9][0-9_]*)\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?0x[0-9a-fA-F_]+\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9]),</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:timestamp',</span> <span class="pre">re.compile('^(?:[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|[0-9][0-9][0-9][0-9]</span> <span class="pre">-[0-9][0-9]?</span> <span class="pre">-[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">(?:[Tt]|[</span> <span class="pre">\\t]+)[0-9][0-9]?\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">:[0-9][0-9],</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:float',</span> <span class="pre">re.compile('^[-+]?(?:[0-9][0-9_]*(?:\\.[0-9_]*)?|\\.[0-9_]+)[eE][-+]?[0-9]+$'))],</span> <span class="pre">'&lt;':</span> <span class="pre">[('tag:yaml.org,2002:merge',</span> <span class="pre">re.compile('^(?:&lt;&lt;)$'))],</span> <span class="pre">'=':</span> <span class="pre">[('tag:yaml.org,2002:value',</span> <span class="pre">re.compile('^(?:=)$'))],</span> <span class="pre">'F':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'N':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:null',</span> <span class="pre">re.compile('^(?:</span> <span class="pre">~\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|null|Null|NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|</span> <span class="pre">)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'O':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'T':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'Y':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'f':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'n':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE)),</span> <span class="pre">('tag:yaml.org,2002:null',</span> <span class="pre">re.compile('^(?:</span> <span class="pre">~\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|null|Null|NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|</span> <span class="pre">)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'o':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'t':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'y':</span> <span class="pre">[('tag:yaml.org,2002:bool',</span> <span class="pre">re.compile('^(?:yes|Yes|YES|no|No|NO\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|true|True|TRUE|false|False|FALSE\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|on|On|ON|off|Off|OFF)$',</span> <span class="pre">re.VERBOSE))],</span> <span class="pre">'~':</span> <span class="pre">[('tag:yaml.org,2002:null',</span> <span class="pre">re.compile('^(?:</span> <span class="pre">~\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|null|Null|NULL\n</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">|</span> <span class="pre">)$',</span> <span class="pre">re.VERBOSE))]}</span></em><a class="headerlink" href="#deepcarskit.config.loader.ConfigLoader.yaml_implicit_resolvers" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.loader.load_yaml">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.loader.</span></span><span class="sig-name descname"><span class="pre">load_yaml</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stream</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.loader.load_yaml" title="Link to this definition">¶</a></dt>
+<dd><p>Parse one configuration document or command-line value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stream</strong> (<em>str</em><em> or </em><em>file</em>) – YAML text or a readable stream.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>object</em> – Python scalar, sequence, mapping or None for an empty document.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – The document is malformed or has conflicting keys.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.config.provenance">
+<span id="deepcarskit-config-provenance"></span><h2>deepcarskit.config.provenance<a class="headerlink" href="#module-deepcarskit.config.provenance" title="Link to this heading">¶</a></h2>
+<p>Track the history, source and role of each resolved configuration value.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.provenance.leaves">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.provenance.</span></span><span class="sig-name descname"><span class="pre">leaves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.provenance.leaves" title="Link to this definition">¶</a></dt>
+<dd><p>Traverse nested settings and keep empty mappings as values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>options</strong> (<em>dict</em>) – Configuration mapping to inspect.</p></li>
+<li><p><strong>prefix</strong> (<em>str</em>) – Dotted parent path including any trailing separator. Defaults to
+<code class="docutils literal notranslate"><span class="pre">''</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Dotted name and value for a configuration leaf.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.provenance.provenance">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.provenance.</span></span><span class="sig-name descname"><span class="pre">provenance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.provenance.provenance" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve the source and change history of each effective setting.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Per-key value, source, layer history and runtime or semantic classification.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.config.schema">
+<span id="deepcarskit-config-schema"></span><h2>deepcarskit.config.schema<a class="headerlink" href="#module-deepcarskit.config.schema" title="Link to this heading">¶</a></h2>
+<p>Define accepted configuration keys, defaults and validation rules.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.ConfigError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">ConfigError</span></span><a class="headerlink" href="#deepcarskit.config.schema.ConfigError" title="Link to this definition">¶</a></dt>
+<dd><p>The supplied configuration cannot be executed as requested.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.merge_peers">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">merge_peers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.schema.merge_peers" title="Link to this definition">¶</a></dt>
+<dd><p>Merge same-priority options only when repeated values agree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base</strong> (<em>dict</em>) – Existing configuration values.</p></li>
+<li><p><strong>extra</strong> (<em>dict</em>) – Additional values at the same priority.</p></li>
+<li><p><strong>prefix</strong> (<em>str</em>) – Dotted parent path including any trailing separator. Defaults to
+<code class="docutils literal notranslate"><span class="pre">''</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Combined settings with nested mappings preserved.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – Two definitions conflict.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.check_names">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">check_names</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.schema.check_names" title="Link to this definition">¶</a></dt>
+<dd><p>Check each key against the allowed names at one level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>dict</em>) – Settings whose names should be checked.</p></li>
+<li><p><strong>allowed</strong> (<em>iterable</em>) – Accepted string keys at this level.</p></li>
+<li><p><strong>prefix</strong> (<em>str</em>) – Dotted parent path including any trailing separator. Defaults to
+<code class="docutils literal notranslate"><span class="pre">''</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Leaves valid input unchanged.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – The input is not a mapping or contains an unknown key.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.validate_keys">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">validate_keys</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.schema.validate_keys" title="Link to this definition">¶</a></dt>
+<dd><p>Validate public keys, including nested split and diagnostic options.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>options</strong> (<em>dict</em>) – Configuration mapping to inspect.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Leaves accepted names unchanged.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – An unknown or obsolete name was supplied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.merge">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">merge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">override</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.schema.merge" title="Link to this definition">¶</a></dt>
+<dd><p>Recursively overlay options while treating CV and RS as alternatives.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base</strong> (<em>dict</em>) – Existing configuration values.</p></li>
+<li><p><strong>override</strong> (<em>dict</em>) – Higher-priority configuration values.</p></li>
+<li><p><strong>path</strong> (<em>tuple</em>) – Parent keys used to distinguish split alternatives. Defaults to
+<code class="docutils literal notranslate"><span class="pre">()</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Merged values without changes to either source mapping.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.config.schema.validate_values">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.config.schema.</span></span><span class="sig-name descname"><span class="pre">validate_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">c</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.config.schema.validate_values" title="Link to this definition">¶</a></dt>
+<dd><p>Enforce field, metric, shape, split and runtime constraints.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>c</strong> (<em>dict</em>) – Merged settings for the selected task and model.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Checks the effective settings before execution.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – A setting violates its type, range or compatibility rule.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="quick_start.html" title="Previous document">Running experiments</a>
+        </li>
+        <li>
+          <a href="data.html" title="Next document">Data and splitting</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="quick_start.html" title="previous chapter">Running experiments</a></li>
+      <li>Next: <a href="data.html" title="next chapter">Data and splitting</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

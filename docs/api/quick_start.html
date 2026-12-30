@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Running experiments &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Configuration" href="config.html" />
+    <link rel="prev" title="DeepCARSKit API" href="index.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="index.html" title="Previous document">DeepCARSKit API</a>
+        </li>
+        <li>
+          <a href="config.html" title="Next document">Configuration</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="running-experiments">
+<h1>Running experiments<a class="headerlink" href="#running-experiments" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.quick_start">
+<span id="deepcarskit-quick-start"></span><h2>deepcarskit.quick_start<a class="headerlink" href="#module-deepcarskit.quick_start" title="Link to this heading">¶</a></h2>
+<p>Expose experiment execution, model restoration and protocol conversion.</p>
+</section>
+<section id="module-deepcarskit.quick_start.outputs">
+<span id="deepcarskit-quick-start-outputs"></span><h2>deepcarskit.quick_start.outputs<a class="headerlink" href="#module-deepcarskit.quick_start.outputs" title="Link to this heading">¶</a></h2>
+<p>Manage run directories, provenance, trial summaries and best-result archives.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.atomic_json">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">atomic_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.atomic_json" title="Link to this definition">¶</a></dt>
+<dd><p>Store a portable JSON record with an atomic replacement.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Destination file.</p></li>
+<li><p><strong>data</strong> (<em>object</em>) – JSON-compatible content to write.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes the JSON file.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.write_trial">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">write_trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summary</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.write_trial" title="Link to this definition">¶</a></dt>
+<dd><p>Record a candidate independently of the best-result archive.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>summary</strong> (<em>dict</em>) – Run summary containing the run directory and fold outcomes.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes trial.json inside the run directory.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.write_coverage">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">write_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.write_coverage" title="Link to this definition">¶</a></dt>
+<dd><p>Record per-fold coverage, serializing structured counts as JSON cells.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folder</strong> (<em>Path</em>) – Existing run directory.</p></li>
+<li><p><strong>task</strong> (<em>str</em>) – Name of the task, topn_bce or rating.</p></li>
+<li><p><strong>folds</strong> (<em>list</em>) – Fold records in evaluation order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes coverage.csv under the run directory.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.update_best_log">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">update_best_log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newlog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_valid_result</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.update_best_log" title="Link to this definition">¶</a></dt>
+<dd><p>Update the best index under a lock only on strict VALID improvement.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>newlog</strong> (<em>str</em><em> or </em><em>Path</em>) – Log file of the completed run.</p></li>
+<li><p><strong>best_valid_result</strong> (<em>dict</em>) – Unrounded validation metrics keyed by lowercase name.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Keeps previous records when the score does not improve.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The score is non-finite or the metric path is unsafe.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.plain">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">plain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.plain" title="Link to this definition">¶</a></dt>
+<dd><p>Convert nested configuration and result objects to portable values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> (<em>object</em>) – Setting or result to represent as portable data.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>object</em> – JSON-compatible data with non-finite numbers represented by None.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.create_run">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">create_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.create_run" title="Link to this definition">¶</a></dt>
+<dd><p>Create a unique directory and persist effective settings with their origins.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Path</em> – New run directory for the dataset and model.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="config.html#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – A caller attempts to override isolated checkpoint paths.</p></li>
+<li><p><strong>ValueError</strong> – A dataset or model name is unsafe as a path component.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.log_to">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">log_to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">console</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.log_to" title="Link to this definition">¶</a></dt>
+<dd><p>Attach a new run log and restore the original logging state on exit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Destination file.</p></li>
+<li><p><strong>console</strong> (<em>bool</em>) – Also stream messages to the terminal when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>logging.Logger</em> – Root logger with temporary file and optional stream handlers.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.quick_start.quick_start">
+<span id="deepcarskit-quick-start-quick-start"></span><h2>deepcarskit.quick_start.quick_start<a class="headerlink" href="#module-deepcarskit.quick_start.quick_start" title="Link to this heading">¶</a></h2>
+<p>Coordinate data preparation, fold workers, selection and run reporting.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.quick_start.eval_folds">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.quick_start.</span></span><span class="sig-name descname"><span class="pre">eval_folds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args_tuple</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.quick_start.eval_folds" title="Link to this definition">¶</a></dt>
+<dd><p>Train or score one fold and optionally evaluate the selected state once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args_tuple</strong> (<em>tuple</em>) – FIT and VALID loaders, shared settings, checkpoint flag, fold
+ID and optional TEST loader, in that order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Fold metrics and selection details or a divergence record.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.quick_start.run">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.quick_start.</span></span><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_file_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">saved</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">external</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.quick_start.run" title="Link to this definition">¶</a></dt>
+<dd><p>Execute all configured folds and record the aggregate validation score.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<em>str</em><em> or </em><em>type</em><em> or </em><em>None</em>) – Supported recommender name or class, or None for a
+configured model. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>dataset</strong> (<em>str</em><em> or </em><em>None</em>) – Name of a local dataset, or None to use the supplied
+settings. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>config_file_list</strong> (<em>sequence</em><em> or </em><em>None</em>) – Paths to YAML files at one priority, or None
+to skip that layer. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>config_dict</strong> (<em>dict</em><em> or </em><em>None</em>) – Settings overriding file values, or None for no
+Python overrides. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>saved</strong> (<em>bool</em>) – Save selected fold checkpoints to disk when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>external</strong> (<em>bool</em>) – Ignore CLI overrides and persist split indices when True.
+Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity with topn_bce or fit_mean with rating and
+enable TEST. None trains the model. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Run metadata, per-fold records and optional final metrics.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="config.html#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – Configuration names or values are invalid.</p></li>
+<li><p><strong>ValueError</strong> – A reference conflicts with the task or TEST is disabled for a reference.</p></li>
+<li><p><a class="reference internal" href="trainer.html#deepcarskit.trainer.diagnostics.DivergedRun" title="deepcarskit.trainer.diagnostics.DivergedRun"><strong>DivergedRun</strong></a> – A fold encountered a non-finite loss.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.quick_start.run_experiment">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.quick_start.</span></span><span class="sig-name descname"><span class="pre">run_experiment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.quick_start.run_experiment" title="Link to this definition">¶</a></dt>
+<dd><p>Run one configuration without reading CLI arguments and persist split indices.</p>
+<p>This entry point disables disk checkpoints and records the trial even when
+a loss diverges. Check the returned status before comparing scores.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config_dict</strong> (<em>dict</em>) – Complete experiment overrides, including model, dataset and
+output preset as needed.</p></li>
+<li><p><strong>output_dir</strong> (<em>str</em><em> or </em><em>Path</em>) – Root directory for a new isolated run.</p></li>
+<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity with topn_bce or fit_mean with rating and
+enable TEST. None trains the model. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Fold and aggregate results with a run directory or a DIVERGED record.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="config.html#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – A supplied setting is invalid.</p></li>
+<li><p><strong>ValueError</strong> – A reference violates the preset or TEST requirements.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.quick_start.objective_function">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.quick_start.</span></span><span class="sig-name descname"><span class="pre">objective_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_file_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">saved</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.quick_start.objective_function" title="Link to this definition">¶</a></dt>
+<dd><p>Run a search candidate and persist its trial record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config_dict</strong> (<em>dict</em><em> or </em><em>None</em>) – Settings overriding file values, or None for no
+Python overrides. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>config_file_list</strong> (<em>sequence</em><em> or </em><em>None</em>) – Paths to YAML files at one priority, or None
+to skip that layer. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>saved</strong> (<em>bool</em>) – Save selected fold checkpoints to disk when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Candidate metrics or a DIVERGED record that callers must exclude.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="config.html#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – Candidate settings fail validation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.quick_start.load_data_and_model">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.quick_start.</span></span><span class="sig-name descname"><span class="pre">load_data_and_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataloader_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cpu'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.quick_start.load_data_and_model" title="Link to this definition">¶</a></dt>
+<dd><p>Restore the selected model and the corresponding training and validation loaders.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model_file</strong> (<em>str</em><em> or </em><em>Path</em>) – Selected v3 fold checkpoint.</p></li>
+<li><p><strong>dataset_file</strong> (<em>str</em><em> or </em><em>Path</em><em> or </em><em>None</em>) – Trusted local dataset cache or None to
+rebuild. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>dataloader_file</strong> (<em>str</em><em> or </em><em>Path</em><em> or </em><em>None</em>) – Trusted fold-loader cache or None to
+rebuild. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> or </em><em>torch.device</em>) – Target device for the checkpoint tensors.
+Defaults to <code class="docutils literal notranslate"><span class="pre">'cpu'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Configuration, model, dataset, FIT loader and VALID loader.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – The checkpoint, fold or cache identity is invalid.</p></li>
+<li><p><a class="reference internal" href="config.html#deepcarskit.config.schema.ConfigError" title="deepcarskit.config.schema.ConfigError"><strong>ConfigError</strong></a> – Stored settings cannot be resolved.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.quick_start.references">
+<span id="deepcarskit-quick-start-references"></span><h2>deepcarskit.quick_start.references<a class="headerlink" href="#module-deepcarskit.quick_start.references" title="Link to this heading">¶</a></h2>
+<p>Score FIT-only baselines through the same evaluation and export paths.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.references.</span></span><span class="sig-name descname"><span class="pre">FixedPredictor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor" title="Link to this definition">¶</a></dt>
+<dd><p>Use FIT popularity for topn_bce or the FIT mean rating for rating.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Compute fixed values from ranking, RATING_FIELD and the configured threshold.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>fit</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Training partition supplying the mean or positive-item counts.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Repeat the training mean for the supplied rating rows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One prediction per interaction.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor.full_sort_predict">
+<span class="sig-name descname"><span class="pre">full_sort_predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor.full_sort_predict" title="Link to this definition">¶</a></dt>
+<dd><p>Repeat training popularity over the item grid before masking.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Mutable query-by-item score matrix.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.references.evaluate_reference">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.references.</span></span><span class="sig-name descname"><span class="pre">evaluate_reference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.evaluate_reference" title="Link to this definition">¶</a></dt>
+<dd><p>Score the fixed predictor without optimizer updates or epoch selection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>trainer</strong> (<a class="reference internal" href="trainer.html#deepcarskit.trainer.trainer.CARSTrainer" title="deepcarskit.trainer.trainer.CARSTrainer"><em>CARSTrainer</em></a>) – Fold trainer configured with a fixed predictor.</p></li>
+<li><p><strong>valid</strong> (<em>DataLoader</em>) – Inner validation batches for the current fold.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Selection score, validation metrics and None for the epoch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.quick_start.significance">
+<span id="deepcarskit-quick-start-significance"></span><h2>deepcarskit.quick_start.significance<a class="headerlink" href="#module-deepcarskit.quick_start.significance" title="Link to this heading">¶</a></h2>
+<p>Export paired ranking observations and record-level rating predictions.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.significance.export_rows">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.significance.</span></span><span class="sig-name descname"><span class="pre">export_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">evaluator</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">struct</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loader</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.significance.export_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Save unrounded TEST observations and reasons for excluded records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>evaluator</strong> (<a class="reference internal" href="evaluator.html#deepcarskit.evaluator.evaluator.Evaluator" title="deepcarskit.evaluator.evaluator.Evaluator"><em>Evaluator</em></a>) – Task evaluator configured for the current fold.</p></li>
+<li><p><strong>struct</strong> (<em>DataStruct</em>) – Collected scores or ranking hits in loader order.</p></li>
+<li><p><strong>loader</strong> (<em>DataLoader</em>) – TEST batches with raw keys and encoded features.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes ranking query and skip tables or prediction and error tables.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.significance.export_users">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.significance.</span></span><span class="sig-name descname"><span class="pre">export_users</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.significance.export_users" title="Link to this definition">¶</a></dt>
+<dd><p>Aggregate queries within users and then average users within each fold.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folder</strong> (<em>Path</em>) – Existing run directory.</p></li>
+<li><p><strong>folds</strong> (<em>list</em>) – Fold records in evaluation order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Protocol B means over folds and F1 from aggregate precision and recall.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.quick_start.tuning">
+<span id="deepcarskit-quick-start-tuning"></span><h2>deepcarskit.quick_start.tuning<a class="headerlink" href="#module-deepcarskit.quick_start.tuning" title="Link to this heading">¶</a></h2>
+<p>Adapt RecBole search to exclude divergent trials from selection.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.tuning.CARSHyperTuning">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.tuning.</span></span><span class="sig-name descname"><span class="pre">CARSHyperTuning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.tuning.CARSHyperTuning" title="Link to this definition">¶</a></dt>
+<dd><p>Keep RecBole search while excluding candidates with divergent loss.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.tuning.CARSHyperTuning.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.tuning.CARSHyperTuning.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Supply the recorded objective to the RecBole search driver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>**kwargs</strong> (<em>object</em>) – RecBole HyperTuning options other than objective_function.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.tuning.CARSHyperTuning.trial">
+<span class="sig-name descname"><span class="pre">trial</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.tuning.CARSHyperTuning.trial" title="Link to this definition">¶</a></dt>
+<dd><p>Delegate scoring to RecBole and convert divergence to a failed Hyperopt trial.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>dict</em>) – Hyperopt candidate settings for the experiment.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Search outcome with the failed run directory on divergence.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.quick_start.utils">
+<span id="deepcarskit-quick-start-utils"></span><h2>deepcarskit.quick_start.utils<a class="headerlink" href="#module-deepcarskit.quick_start.utils" title="Link to this heading">¶</a></h2>
+<p>Aggregate per-query ranking results by user, then by fold.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.utils.parse_fold_list">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">parse_fold_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.parse_fold_list" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve expected fold numbers from the configured split.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – One-based CV numbers or a single zero for a ratio split.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.utils.aggregate_one_csv">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">aggregate_one_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">csv_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'uid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ucid'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.aggregate_one_csv" title="Link to this definition">¶</a></dt>
+<dd><p>Average context scores within each user before averaging users.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>csv_path</strong> (<em>Path</em>) – Nonempty per-query ranking CSV for one fold.</p></li>
+<li><p><strong>user_col</strong> (<em>str</em>) – Column name identifying the user. Defaults to <code class="docutils literal notranslate"><span class="pre">'uid'</span></code>.</p></li>
+<li><p><strong>context_col</strong> (<em>str</em>) – Column name identifying the user-context query. Defaults to
+<code class="docutils literal notranslate"><span class="pre">'ucid'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – User-weighted ranking metric means for one fold.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The file or required columns are missing or empty.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.utils.aggregate_folds">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">aggregate_folds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">csv_files</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">user_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'uid'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_col</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ucid'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.aggregate_folds" title="Link to this definition">¶</a></dt>
+<dd><p>Give each completed fold equal weight in protocol B.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>csv_files</strong> (<em>list</em>) – One nonempty Path per fold with the same metric columns.</p></li>
+<li><p><strong>user_col</strong> (<em>str</em>) – Column name identifying the user. Defaults to <code class="docutils literal notranslate"><span class="pre">'uid'</span></code>.</p></li>
+<li><p><strong>context_col</strong> (<em>str</em>) – Column name identifying the user-context query. Defaults to
+<code class="docutils literal notranslate"><span class="pre">'ucid'</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Cross-fold means for the shared metric set.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A fold is unavailable or metric columns disagree.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.utils.aggregate_summary">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">aggregate_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.aggregate_summary" title="Link to this definition">¶</a></dt>
+<dd><p>Reconstruct protocol B exclusively from one run’s fold records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Run summary.json containing the expected folds and file
+locations.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict or None</em> – Aggregated ranking scores, or None when inapplicable.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Fold entries are incomplete or point outside the expected fold.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.quick_start.utils.output_metrics_to_carskit">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">output_metrics_to_carskit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.output_metrics_to_carskit" title="Link to this definition">¶</a></dt>
+<dd><p>Log user-weighted ranking results for the current configuration.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>logger</strong> (<em>logging.Logger</em>) – Destination for run messages.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict or None</em> – Protocol B results when the run is eligible.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The required fold inputs are inconsistent or missing.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="index.html" title="Previous document">DeepCARSKit API</a>
+        </li>
+        <li>
+          <a href="config.html" title="Next document">Configuration</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter">DeepCARSKit API</a></li>
+      <li>Next: <a href="config.html" title="next chapter">Configuration</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

@@ -1,0 +1,7 @@
+include README.md LICENSE requirements.txt requirements-lock-cpu.txt requirements-lock-cu117.txt
+prune tests
+prune docs/api_src
+prune private
+prune release
+prune dataset
+global-exclude *.py[cod] *.log *.pth *.pt *.ckpt *.gz *.pkl

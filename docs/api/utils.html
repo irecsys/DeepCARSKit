@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Utilities &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Evaluation" href="evaluator.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="evaluator.html" title="Previous document">Evaluation</a>
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="utilities">
+<h1>Utilities<a class="headerlink" href="#utilities" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.utils">
+<span id="deepcarskit-utils"></span><h2>deepcarskit.utils<a class="headerlink" href="#module-deepcarskit.utils" title="Link to this heading">¶</a></h2>
+<p>Expose logging, activation and RecBole utilities used by the package.</p>
+</section>
+<section id="module-deepcarskit.utils.cache">
+<span id="deepcarskit-utils-cache"></span><h2>deepcarskit.utils.cache<a class="headerlink" href="#module-deepcarskit.utils.cache" title="Link to this heading">¶</a></h2>
+<p>Store and verify trusted local caches using data and configuration identities.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.cache.identity">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.cache.</span></span><span class="sig-name descname"><span class="pre">identity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.cache.identity" title="Link to this definition">¶</a></dt>
+<dd><p>Identify reusable data by semantic options, input digest and loader fold.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>kind</strong> (<em>str</em>) – Use dataset for interactions or loaders for fold-specific loaders.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Versioned metadata excluding device and output settings.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.cache.save_cache">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.cache.</span></span><span class="sig-name descname"><span class="pre">save_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obj</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.cache.save_cache" title="Link to this definition">¶</a></dt>
+<dd><p>Write a checksum and identity header followed by the serialized object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Destination file.</p></li>
+<li><p><strong>kind</strong> (<em>str</em>) – Use dataset for interactions or loaders for fold-specific loaders.</p></li>
+<li><p><strong>obj</strong> (<em>object</em>) – Pickle-compatible local dataset or loaders.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Saves the trusted local cache.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.cache.load_cache">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.cache.</span></span><span class="sig-name descname"><span class="pre">load_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.cache.load_cache" title="Link to this definition">¶</a></dt>
+<dd><p>Validate and read a cache produced by a trusted local run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Trusted cache file to deserialize.</p></li>
+<li><p><strong>kind</strong> (<em>str</em>) – Use dataset for interactions or loaders for fold-specific loaders.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a><em> or </em><em>None</em>) – Expected settings, or None to omit the identity
+comparison.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>object</em> – Deserialized dataset or loaders.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The checksum, kind, format or supplied identity does not match.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.utils.checkpoint">
+<span id="deepcarskit-utils-checkpoint"></span><h2>deepcarskit.utils.checkpoint<a class="headerlink" href="#module-deepcarskit.utils.checkpoint" title="Link to this heading">¶</a></h2>
+<p>Serialize fold checkpoints and load them with explicit device placement.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.checkpoint.save_checkpoint">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.checkpoint.</span></span><span class="sig-name descname"><span class="pre">save_checkpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epoch</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.checkpoint.save_checkpoint" title="Link to this definition">¶</a></dt>
+<dd><p>Write model and optimizer state with plain configuration data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Destination file.</p></li>
+<li><p><strong>trainer</strong> (<a class="reference internal" href="trainer.html#deepcarskit.trainer.trainer.CARSTrainer" title="deepcarskit.trainer.trainer.CARSTrainer"><em>CARSTrainer</em></a>) – Owner of the current fold, model, optimizer and selection
+state.</p></li>
+<li><p><strong>epoch</strong> (<em>int</em>) – Zero-based epoch stored with the weights.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Saves the current fold state.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.checkpoint.load_checkpoint">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.checkpoint.</span></span><span class="sig-name descname"><span class="pre">load_checkpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_location</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.checkpoint.load_checkpoint" title="Link to this definition">¶</a></dt>
+<dd><p>Load a v3 checkpoint using explicit placement and restricted loading.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Compatible DeepCARSKit checkpoint to read.</p></li>
+<li><p><strong>map_location</strong> (<em>str</em><em> or </em><em>torch.device</em>) – Explicit target such as cpu or cuda:0.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Checked checkpoint with decoded configuration values.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Device placement is missing or the checkpoint format is invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.utils.logger">
+<span id="deepcarskit-utils-logger"></span><h2>deepcarskit.utils.logger<a class="headerlink" href="#module-deepcarskit.utils.logger" title="Link to this heading">¶</a></h2>
+<p>Configure terminal colors and uncolored log files.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.utils.logger.RemoveColorFilter">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.logger.</span></span><span class="sig-name descname"><span class="pre">RemoveColorFilter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.logger.RemoveColorFilter" title="Link to this definition">¶</a></dt>
+<dd><p>Strip terminal escape codes from file messages.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.utils.logger.RemoveColorFilter.filter">
+<span class="sig-name descname"><span class="pre">filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.logger.RemoveColorFilter.filter" title="Link to this definition">¶</a></dt>
+<dd><p>Remove color codes while retaining the log record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>record</strong> (<em>logging.LogRecord</em>) – Message about to be written to a file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>bool</em> – Always True so the handler emits the record.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.logger.set_color">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.logger.</span></span><span class="sig-name descname"><span class="pre">set_color</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">highlight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.logger.set_color" title="Link to this definition">¶</a></dt>
+<dd><p>Wrap a terminal message in ANSI color codes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>log</strong> (<em>str</em>) – Text for the terminal.</p></li>
+<li><p><strong>color</strong> (<em>str</em>) – Black, red, green, yellow, blue, pink, cyan or white in lowercase.
+Unknown names use white.</p></li>
+<li><p><strong>highlight</strong> (<em>bool</em>) – Use the bright variant when True. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>str</em> – Colored message ending with a reset.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.logger.init_logger">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.logger.</span></span><span class="sig-name descname"><span class="pre">init_logger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.logger.init_logger" title="Link to this definition">¶</a></dt>
+<dd><p>Configure file and stream logging for a dataset and model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – File handler and path to its log.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.utils.utils">
+<span id="deepcarskit-utils-utils"></span><h2>deepcarskit.utils.utils<a class="headerlink" href="#module-deepcarskit.utils.utils" title="Link to this heading">¶</a></h2>
+<p>Select activation modules, recommenders and trainer classes by name.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.utils.build_activation">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.utils.</span></span><span class="sig-name descname"><span class="pre">build_activation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.utils.build_activation" title="Link to this definition">¶</a></dt>
+<dd><p>Create the requested PyTorch output activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>) – Activation name, one of leakyrelu, sigmoid, relu, tanh, gelu or
+identity. Presets further restrict the choice.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.nn.Module</em> – Newly constructed activation layer.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The name is missing or unknown.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.utils.get_model">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.utils.</span></span><span class="sig-name descname"><span class="pre">get_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.utils.get_model" title="Link to this definition">¶</a></dt>
+<dd><p>Locate a model class by its registered name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_name</strong> (<em>str</em>) – Case-sensitive name of the recommender class.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>type</em> – Recommender class ready for construction.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – No module provides the requested model.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.utils.utils.get_trainer">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.utils.</span></span><span class="sig-name descname"><span class="pre">get_trainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.utils.get_trainer" title="Link to this definition">¶</a></dt>
+<dd><p>Choose a dedicated trainer or the RecBole fallback for the model type.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model_type</strong> (<em>ModelType</em>) – RecBole category used when no dedicated trainer exists.</p></li>
+<li><p><strong>model_name</strong> (<em>str</em>) – Case-sensitive name of the recommender class.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>type</em> – Trainer class for the requested recommender.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="evaluator.html" title="Previous document">Evaluation</a>
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="evaluator.html" title="previous chapter">Evaluation</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

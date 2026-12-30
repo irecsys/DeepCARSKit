@@ -1,0 +1,13 @@
+# Python 3.9.20. Direct dependencies tested on Linux x86_64.
+# Use requirements-lock-{cpu,cu117}.txt for exact runtimes.
+numpy==1.20.0
+torch>=1.13.1,<2.9
+scipy==1.6.0
+pandas==1.4.4
+tqdm==4.70.1
+colorlog==4.7.2
+colorama==0.4.4
+scikit-learn==1.6.1
+pyyaml==6.0.3
+tensorboard==2.22.0
+recbole==1.0.1

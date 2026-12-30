@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Evaluation &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Utilities" href="utils.html" />
+    <link rel="prev" title="Training and diagnostics" href="trainer.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="trainer.html" title="Previous document">Training and diagnostics</a>
+        </li>
+        <li>
+          <a href="utils.html" title="Next document">Utilities</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="evaluation">
+<h1>Evaluation<a class="headerlink" href="#evaluation" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.evaluator">
+<span id="deepcarskit-evaluator"></span><h2>deepcarskit.evaluator<a class="headerlink" href="#module-deepcarskit.evaluator" title="Link to this heading">¶</a></h2>
+<p>Export task-aware evaluation and metric collection.</p>
+</section>
+<section id="module-deepcarskit.evaluator.base_metric">
+<span id="deepcarskit-evaluator-base-metric"></span><h2>deepcarskit.evaluator.base_metric<a class="headerlink" href="#module-deepcarskit.evaluator.base_metric" title="Link to this heading">¶</a></h2>
+<p>Define extension points for ranking and prediction metrics.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.AbstractMetric">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.base_metric.</span></span><span class="sig-name descname"><span class="pre">AbstractMetric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.AbstractMetric" title="Link to this definition">¶</a></dt>
+<dd><p>Define the interface for deriving named metrics from collected data.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.AbstractMetric.smaller">
+<span class="sig-name descname"><span class="pre">smaller</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#deepcarskit.evaluator.base_metric.AbstractMetric.smaller" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.AbstractMetric.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.AbstractMetric.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Store the configured precision for metric display.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.AbstractMetric.calculate_metric">
+<span class="sig-name descname"><span class="pre">calculate_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.AbstractMetric.calculate_metric" title="Link to this definition">¶</a></dt>
+<dd><p>Compute the metric for a completed stage in a concrete implementation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Metric names mapped to scalar results.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – The subclass has not supplied a calculation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.base_metric.</span></span><span class="sig-name descname"><span class="pre">TopkMetric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric" title="Link to this definition">¶</a></dt>
+<dd><p>Collect hits and retain unrounded query values for each rank.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.metric_type">
+<span class="sig-name descname"><span class="pre">metric_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.metric_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.metric_need">
+<span class="sig-name descname"><span class="pre">metric_need</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['uc',</span> <span class="pre">'rec.topk']</span></em><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.metric_need" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Set ranking cutoffs and initialize per-query storage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.used_info">
+<span class="sig-name descname"><span class="pre">used_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.used_info" title="Link to this definition">¶</a></dt>
+<dd><p>Separate the final truth-size column from the ranked hit matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Boolean hit matrix and integer counts, one per query.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.topk_result">
+<span class="sig-name descname"><span class="pre">topk_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.topk_result" title="Link to this definition">¶</a></dt>
+<dd><p>Save the per-query grid and summarize the requested cutoffs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>metric</strong> (<em>str</em>) – Output name for the metric.</p></li>
+<li><p><strong>value</strong> (<em>numpy.ndarray</em>) – Per-query values from rank one through the maximum
+cutoff.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Rounded means keyed by metric name and rank.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.metric_info">
+<span class="sig-name descname"><span class="pre">metric_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pos_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pos_len</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.metric_info" title="Link to this definition">¶</a></dt>
+<dd><p>Define the per-query ranking calculation for subclasses.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>pos_index</strong> (<em>numpy.ndarray</em>) – Boolean matrix of hits by query and rank.</p></li>
+<li><p><strong>pos_len</strong> (<em>numpy.ndarray</em><em> or </em><em>None</em>) – Relevant item counts when required by the
+metric. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Scores at consecutive ranks.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – The subclass has not implemented its metric.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.TopkMetric.get_per_uc">
+<span class="sig-name descname"><span class="pre">get_per_uc</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.TopkMetric.get_per_uc" title="Link to this definition">¶</a></dt>
+<dd><p>Read the last per-query grid before averaging.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>numpy.ndarray or None</em> – Stored values when available.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.base_metric.</span></span><span class="sig-name descname"><span class="pre">LossMetric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric" title="Link to this definition">¶</a></dt>
+<dd><p>Define scalar metrics for aligned predictions and labels.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.metric_type">
+<span class="sig-name descname"><span class="pre">metric_type</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.metric_type" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.metric_need">
+<span class="sig-name descname"><span class="pre">metric_need</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['rec.score',</span> <span class="pre">'data.label']</span></em><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.metric_need" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Store task settings for pointwise metrics.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.used_info">
+<span class="sig-name descname"><span class="pre">used_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.used_info" title="Link to this definition">¶</a></dt>
+<dd><p>Extract pointwise evaluation inputs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Prediction and ground-truth arrays without the trailing unit dimension.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.output_metric">
+<span class="sig-name descname"><span class="pre">output_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.output_metric" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate a pointwise metric and round it for display.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>metric</strong> (<em>str</em>) – Output name for the metric.</p></li>
+<li><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Single metric name and its value.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.base_metric.LossMetric.metric_info">
+<span class="sig-name descname"><span class="pre">metric_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trues</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.base_metric.LossMetric.metric_info" title="Link to this definition">¶</a></dt>
+<dd><p>Define the scalar prediction metric for subclasses.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>preds</strong> (<em>numpy.ndarray</em>) – Predicted scores in record order.</p></li>
+<li><p><strong>trues</strong> (<em>numpy.ndarray</em>) – Ground truth aligned with the predictions.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>float</em> – Aggregate score for all supplied records.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>NotImplementedError</strong> – The subclass has not implemented its metric.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.evaluator.collector">
+<span id="deepcarskit-evaluator-collector"></span><h2>deepcarskit.evaluator.collector<a class="headerlink" href="#module-deepcarskit.evaluator.collector" title="Link to this heading">¶</a></h2>
+<p>Collect query identities and predictions on the scoring device.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.DeviceDataStruct">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.collector.</span></span><span class="sig-name descname"><span class="pre">DeviceDataStruct</span></span><a class="headerlink" href="#deepcarskit.evaluator.collector.DeviceDataStruct" title="Link to this definition">¶</a></dt>
+<dd><p>Retain evaluation batches on the scoring device until metric extraction.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.DeviceDataStruct.update_tensor">
+<span class="sig-name descname"><span class="pre">update_tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.collector.DeviceDataStruct.update_tensor" title="Link to this definition">¶</a></dt>
+<dd><p>Append detached values without the RecBole transfer to CPU.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> (<em>str</em>) – Collector key to create or append.</p></li>
+<li><p><strong>value</strong> (<em>torch.Tensor</em>) – New batch with records on axis zero.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Updates the named tensor along the batch dimension.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.CARSCollector">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.collector.</span></span><span class="sig-name descname"><span class="pre">CARSCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.collector.CARSCollector" title="Link to this definition">¶</a></dt>
+<dd><p>Extend RecBole collection with per-situation query identities and masks.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.CARSCollector.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.collector.CARSCollector.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Configure device-local storage and register task-specific output fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.CARSCollector.clear">
+<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.collector.CARSCollector.clear" title="Link to this definition">¶</a></dt>
+<dd><p>Discard observations between evaluation stages.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Empties the current data structure.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.collector.CARSCollector.eval_batch_collect">
+<span class="sig-name descname"><span class="pre">eval_batch_collect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scores_tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positive_u</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positive_i</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.collector.CARSCollector.eval_batch_collect" title="Link to this definition">¶</a></dt>
+<dd><p>Extend RecBole collection with context keys and deterministic ranked hits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scores_tensor</strong> (<em>torch.Tensor</em>) – Flat predictions or a score matrix with one row
+per query.</p></li>
+<li><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded rows on the model device.</p></li>
+<li><p><strong>positive_u</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Batch-local positive row indices when
+ranking.</p></li>
+<li><p><strong>positive_i</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Positive item IDs aligned with positive_u
+when ranking.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Accumulates the requested resources on the evaluation device.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.evaluator.evaluator">
+<span id="deepcarskit-evaluator-evaluator"></span><h2>deepcarskit.evaluator.evaluator<a class="headerlink" href="#module-deepcarskit.evaluator.evaluator" title="Link to this heading">¶</a></h2>
+<p>Compute unrounded protocol A metrics and per-query records for protocol B.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.evaluator.Evaluator">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.evaluator.</span></span><span class="sig-name descname"><span class="pre">Evaluator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.evaluator.Evaluator" title="Link to this definition">¶</a></dt>
+<dd><p>Aggregate ranking queries equally or compute stage-specific rating metrics.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.evaluator.Evaluator.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.evaluator.Evaluator.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve the configured metric names through the RecBole registry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.evaluator.Evaluator.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.evaluator.Evaluator.evaluate" title="Link to this definition">¶</a></dt>
+<dd><p>Apply the selected task protocol without rounding the selection score.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a><em> or </em><em>None</em>) – Encoded partition with raw truth, required for
+ratings. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Metric names and scores, including F1 when both components are available.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The metric is unsupported or prediction and record counts differ.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.evaluator.Evaluator.evaluate_per_uc">
+<span class="sig-name descname"><span class="pre">evaluate_per_uc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataobject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.evaluator.Evaluator.evaluate_per_uc" title="Link to this definition">¶</a></dt>
+<dd><p>Export protocol A ranking observations with their grouping keys.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataobject</strong> (<em>DataStruct</em>) – Collected scores, labels or ranked hits for a single
+stage.</p></li>
+<li><p><strong>save_path</strong> (<em>str</em><em> or </em><em>Path</em><em> or </em><em>None</em>) – CSV destination, or None for in-memory
+results only. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – One dictionary of IDs and metrics per eligible query.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A metric lacks a per-query implementation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.evaluator.protocol">
+<span id="deepcarskit-evaluator-protocol"></span><h2>deepcarskit.evaluator.protocol<a class="headerlink" href="#module-deepcarskit.evaluator.protocol" title="Link to this heading">¶</a></h2>
+<p>Measure rating errors on warm rows and global AUC on raw scores.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.evaluator.protocol.rating_metrics">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.evaluator.protocol.</span></span><span class="sig-name descname"><span class="pre">rating_metrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predictions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">clipped_info</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.evaluator.protocol.rating_metrics" title="Link to this definition">¶</a></dt>
+<dd><p>Compute warm MAE and RMSE and threshold-based AUC across the whole fold.</p>
+<p>Only TEST errors use clipping to the FIT rating range. AUC always uses raw
+scores and is undefined for a single class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – VALID or TEST rows with cold masks, raw ratings and FIT range.</p></li>
+<li><p><strong>predictions</strong> (<em>array-like</em>) – One raw prediction per row in dataset order.</p></li>
+<li><p><strong>threshold</strong> (<em>float</em>) – Inclusive minimum rating for the positive class.</p></li>
+<li><p><strong>clipped_info</strong> (<em>dict</em><em> or </em><em>None</em>) – Optional destination for diagnostic clipped VALID
+errors. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Metric dictionary and a breakdown of warm and cold records.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Prediction and record counts differ.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="trainer.html" title="Previous document">Training and diagnostics</a>
+        </li>
+        <li>
+          <a href="utils.html" title="Next document">Utilities</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="trainer.html" title="previous chapter">Training and diagnostics</a></li>
+      <li>Next: <a href="utils.html" title="next chapter">Utilities</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

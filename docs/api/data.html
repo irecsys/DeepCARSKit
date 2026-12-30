@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Data and splitting &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Models and layers" href="model.html" />
+    <link rel="prev" title="Configuration" href="config.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="config.html" title="Previous document">Configuration</a>
+        </li>
+        <li>
+          <a href="model.html" title="Next document">Models and layers</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="data-and-splitting">
+<h1>Data and splitting<a class="headerlink" href="#data-and-splitting" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.data">
+<span id="deepcarskit-data"></span><h2>deepcarskit.data<a class="headerlink" href="#module-deepcarskit.data" title="Link to this heading">¶</a></h2>
+<p>Expose interaction datasets and the fold preparation API.</p>
+</section>
+<section id="module-deepcarskit.data.dataloader">
+<span id="deepcarskit-data-dataloader"></span><h2>deepcarskit.data.dataloader<a class="headerlink" href="#module-deepcarskit.data.dataloader" title="Link to this heading">¶</a></h2>
+<p>Provide full-sort loaders for context-aware recommendation.</p>
+</section>
+<section id="module-deepcarskit.data.dataloader.general_dataloader">
+<span id="deepcarskit-data-dataloader-general-dataloader"></span><h2>deepcarskit.data.dataloader.general_dataloader<a class="headerlink" href="#module-deepcarskit.data.dataloader.general_dataloader" title="Link to this heading">¶</a></h2>
+<p>Group labeled records by raw user and situation for full-sort evaluation.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.data.dataloader.general_dataloader.FullSortEvalDataLoader">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.data.dataloader.general_dataloader.</span></span><span class="sig-name descname"><span class="pre">FullSortEvalDataLoader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shuffle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataloader.general_dataloader.FullSortEvalDataLoader" title="Link to this definition">¶</a></dt>
+<dd><p>Accept the CARS history argument alongside the RecBole full-sort interface.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataloader.general_dataloader.FullSortEvalDataLoader.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shuffle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataloader.general_dataloader.FullSortEvalDataLoader.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Delegate batching and history handling to RecBole.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+<li><p><strong>sampler</strong> (<em>Sampler</em><em> or </em><em>None</em>) – RecBole sampler, normally absent for labeled
+evaluation.</p></li>
+<li><p><strong>shuffle</strong> (<em>bool</em>) – Request shuffling. Labeled evaluation preserves query order.
+Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>used_ids</strong> (<em>Mapping</em><em> or </em><em>None</em>) – Item IDs by raw user-context key. Supply a set
+for each labeled query. The base loader ignores this argument. Defaults
+to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.data.dataloader.general_dataloader.</span></span><span class="sig-name descname"><span class="pre">LabledDataSortEvalDataLoader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shuffle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader" title="Link to this definition">¶</a></dt>
+<dd><p>Group warm positives by raw user-context key instead of RecBole user ID.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shuffle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">used_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Prepare distinct positive items and same-context history for each eligible query.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+<li><p><strong>sampler</strong> (<em>Sampler</em><em> or </em><em>None</em>) – RecBole sampler, normally absent for labeled
+evaluation.</p></li>
+<li><p><strong>shuffle</strong> (<em>bool</em>) – Request shuffling. Labeled evaluation preserves query order.
+Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>used_ids</strong> (<em>Mapping</em><em> or </em><em>None</em>) – Item IDs by raw user-context key. Supply a set
+for each labeled query. The base loader ignores this argument. Defaults
+to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader.pr_end">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pr_end</span></span><a class="headerlink" href="#deepcarskit.data.dataloader.general_dataloader.LabledDataSortEvalDataLoader.pr_end" title="Link to this definition">¶</a></dt>
+<dd><p>Count queries that have at least one warm positive.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>int</em> – Exclusive upper bound for the batch cursor.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.data.dataset">
+<span id="deepcarskit-data-dataset"></span><h2>deepcarskit.data.dataset<a class="headerlink" href="#module-deepcarskit.data.dataset" title="Link to this heading">¶</a></h2>
+<p>Provide in-memory context-aware datasets.</p>
+</section>
+<section id="module-deepcarskit.data.dataset.dataset">
+<span id="deepcarskit-data-dataset-dataset"></span><h2>deepcarskit.data.dataset.dataset<a class="headerlink" href="#module-deepcarskit.data.dataset.dataset" title="Link to this heading">¶</a></h2>
+<p>Load local interaction files and manage context fields, IDs and feature matrices.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.data.dataset.dataset.</span></span><span class="sig-name descname"><span class="pre">Dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset" title="Link to this definition">¶</a></dt>
+<dd><p>Store local features and raw context keys for fold-specific encoding.</p>
+<p>The interaction table starts as a DataFrame. Each fold has an encoded
+Interaction and a separate raw frame for grouping. The field2id_token and
+field2token_id maps translate between internal IDs and raw values. Field
+types, sources and maximum lengths live in field2type, field2source and
+field2seqlen. FIT determines the vocabulary shared by the held-out rows.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Load and check local interactions before building any fold.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – Field definitions or composite context keys are inconsistent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.unique">
+<span class="sig-name descname"><span class="pre">unique</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.unique" title="Link to this definition">¶</a></dt>
+<dd><p>List distinct tokens in the fitted vocabulary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Sorted external values including reserved entries.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.num">
+<span class="sig-name descname"><span class="pre">num</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.num" title="Link to this definition">¶</a></dt>
+<dd><p>Find the size of a field for allocating model inputs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>int</em> – Vocabulary size for tokens or maximum width for numeric fields.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The field is unknown.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.fields">
+<span class="sig-name descname"><span class="pre">fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ftype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.fields" title="Link to this definition">¶</a></dt>
+<dd><p>List fields matching both type and source filters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ftype</strong> (<em>iterable</em><em> or </em><em>None</em>) – Accepted FeatureType members, or all types if
+omitted. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>source</strong> (<em>iterable</em><em> or </em><em>None</em>) – Accepted FeatureSource members, or all standard
+sources. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Matching field names in registration order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.float_like_fields">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">float_like_fields</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.float_like_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Select continuous features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>list</em> – Scalar and sequence float field names.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.token_like_fields">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">token_like_fields</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.token_like_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Select categorical features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>list</em> – Scalar and sequence token field names.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.seq_fields">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">seq_fields</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.seq_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Select variable-length features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>list</em> – Names of float and token sequence fields.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.non_seq_fields">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">non_seq_fields</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.non_seq_fields" title="Link to this definition">¶</a></dt>
+<dd><p>Select scalar features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>list</em> – Names of individual float and token fields.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.set_field_property">
+<span class="sig-name descname"><span class="pre">set_field_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field_seqlen</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.set_field_property" title="Link to this definition">¶</a></dt>
+<dd><p>Register a feature type, source and maximum width.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p></li>
+<li><p><strong>field_type</strong> (<em>FeatureType</em>) – Token, float or the corresponding sequence type.</p></li>
+<li><p><strong>field_source</strong> (<em>FeatureSource</em>) – Interaction, user, item or other feature
+source.</p></li>
+<li><p><strong>field_seqlen</strong> (<em>int</em>) – Positive maximum length, one for a scalar.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Updates the schema dictionaries.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.copy_field_property">
+<span class="sig-name descname"><span class="pre">copy_field_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dest_field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.copy_field_property" title="Link to this definition">¶</a></dt>
+<dd><p>Copy metadata from the source to the destination field.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dest_field</strong> (<em>str</em>) – Name to receive the source metadata.</p></li>
+<li><p><strong>source_field</strong> (<em>str</em>) – Name with existing field metadata.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Updates the destination schema.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.field2feats">
+<span class="sig-name descname"><span class="pre">field2feats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.field2feats" title="Link to this definition">¶</a></dt>
+<dd><p>Locate the tables containing a field.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Interaction and any matching side feature tables.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The field has no registered source.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.token2id">
+<span class="sig-name descname"><span class="pre">token2id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.token2id" title="Link to this definition">¶</a></dt>
+<dd><p>Encode known tokens with the fitted mapping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p></li>
+<li><p><strong>tokens</strong> (<em>str</em><em> or </em><em>sequence</em>) – Known external tokens for this field.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>int or numpy.ndarray</em> – IDs in input order.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – A token is unknown.</p></li>
+<li><p><strong>TypeError</strong> – The token container is unsupported.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.id2token">
+<span class="sig-name descname"><span class="pre">id2token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ids</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.id2token" title="Link to this definition">¶</a></dt>
+<dd><p>Decode internal identifiers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p></li>
+<li><p><strong>ids</strong> (<em>int</em><em> or </em><em>array-like</em>) – In-range internal IDs for this field.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>str or numpy.ndarray</em> – Original tokens in input order.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The lookup fails or the index shape is unsupported.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.counter">
+<span class="sig-name descname"><span class="pre">counter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.counter" title="Link to this definition">¶</a></dt>
+<dd><p>Count occurrences of a scalar interaction token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Counter</em> – Frequency by token ID.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The field is missing or has a non-token type.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.user_counter">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">user_counter</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.user_counter" title="Link to this definition">¶</a></dt>
+<dd><p>Count interactions per user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Counter</em> – Row counts by user ID.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.item_counter">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">item_counter</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.item_counter" title="Link to this definition">¶</a></dt>
+<dd><p>Count interactions per item.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Counter</em> – Row counts by item ID.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.user_num">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">user_num</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.user_num" title="Link to this definition">¶</a></dt>
+<dd><p>Size the user embedding table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>int</em> – Number of user IDs including reserved IDs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.item_num">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">item_num</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.item_num" title="Link to this definition">¶</a></dt>
+<dd><p>Size the item embedding table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>int</em> – Number of item IDs including reserved IDs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.user_context_num">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">user_context_num</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.user_context_num" title="Link to this definition">¶</a></dt>
+<dd><p>Count entries in the user-context vocabulary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>int</em> – Vocabulary size including reserved entries.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.inter_num">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">inter_num</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.inter_num" title="Link to this definition">¶</a></dt>
+<dd><p>Count interaction records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>int</em> – Number of rows in this partition.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_users">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">avg_actions_of_users</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_users" title="Link to this definition">¶</a></dt>
+<dd><p>Average interaction counts across observed users.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>float</em> – Mean records per user.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_items">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">avg_actions_of_items</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_items" title="Link to this definition">¶</a></dt>
+<dd><p>Average interaction counts across observed items.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>float</em> – Mean records per item.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_user_context">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">avg_actions_of_user_context</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.avg_actions_of_user_context" title="Link to this definition">¶</a></dt>
+<dd><p>Average interaction counts across observed user-context keys.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>float</em> – Mean records per query key.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.sparsity">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sparsity</span></span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.sparsity" title="Link to this definition">¶</a></dt>
+<dd><p>Measure the unfilled fraction of the user-item matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>float</em> – One minus the record count divided by both vocabulary sizes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.join">
+<span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.join" title="Link to this definition">¶</a></dt>
+<dd><p>Attach available side features by user and item ID.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>df</strong> (<em>Interaction</em>) – Batch containing user or item identifiers.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Interaction</em> – The supplied batch with matched columns.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.copy">
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_inter_feat</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.copy" title="Link to this definition">¶</a></dt>
+<dd><p>Replace the interactions in a shallow dataset copy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>new_inter_feat</strong> (<em>Interaction</em>) – Rows to use in the derived dataset.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Dataset</em> – View sharing metadata with the original.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.split_by_ratio">
+<span class="sig-name descname"><span class="pre">split_by_ratio</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ratios</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.split_by_ratio" title="Link to this definition">¶</a></dt>
+<dd><p>Partition encoded rows by relative size, optionally within each group.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ratios</strong> (<em>sequence</em>) – Nonnegative partition weights with a positive sum.</p></li>
+<li><p><strong>group_by</strong> (<em>str</em><em> or </em><em>None</em>) – Field name to group rows, or None for a global split.
+Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Dataset views in ratio order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.split_by_folds">
+<span class="sig-name descname"><span class="pre">split_by_folds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.split_by_folds" title="Link to this definition">¶</a></dt>
+<dd><p>Split encoded records with KFold or disjoint GroupKFold groups.</p>
+<p>Use build for the configured within-user protocol.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>folds</strong> (<em>int</em>) – At least two splits and at most the number of rows or groups.</p></li>
+<li><p><strong>group_by</strong> (<em>str</em><em> or </em><em>None</em>) – Field name to group rows, or None for a global split.
+Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – One-based fold numbers mapped to train and holdout views.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The requested fold count exceeds the available groups.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.leave_one_out">
+<span class="sig-name descname"><span class="pre">leave_one_out</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">group_by</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leave_one_mode</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.leave_one_out" title="Link to this definition">¶</a></dt>
+<dd><p>Hold back the last one or two records of each group.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>group_by</strong> (<em>str</em>) – Required grouping field.</p></li>
+<li><p><strong>leave_one_mode</strong> (<em>str</em>) – Use valid_and_test for two rows, valid_only or
+test_only for one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Dataset views for train and requested held-out stages.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – No grouping field was supplied.</p></li>
+<li><p><strong>NotImplementedError</strong> – The mode is unknown.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.shuffle">
+<span class="sig-name descname"><span class="pre">shuffle</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.shuffle" title="Link to this definition">¶</a></dt>
+<dd><p>Randomly reorder the interactions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Changes row order in place.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.sort">
+<span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">by</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ascending</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.sort" title="Link to this definition">¶</a></dt>
+<dd><p>Order interactions by feature values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>by</strong> (<em>str</em><em> or </em><em>list</em>) – One or more field names in sort priority order.</p></li>
+<li><p><strong>ascending</strong> (<em>bool</em><em> or </em><em>list</em>) – True for ascending, False for descending,
+optionally per field. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Reorders the interaction table.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.build">
+<span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.build" title="Link to this definition">¶</a></dt>
+<dd><p>Build FIT and VALID with optional TEST using the configured outer split.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>dict or list</em> – One-based CV folds or a single RS list of partitions.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – The grouping or encoding is invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.save">
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.save" title="Link to this definition">¶</a></dt>
+<dd><p>Cache the dataset in the configured checkpoint directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>None</em> – Writes a local cache with its identity.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.get_user_feature">
+<span class="sig-name descname"><span class="pre">get_user_feature</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.get_user_feature" title="Link to this definition">¶</a></dt>
+<dd><p>Obtain side information or generate user IDs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Interaction</em> – User features or an ID-only table.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.get_item_feature">
+<span class="sig-name descname"><span class="pre">get_item_feature</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.get_item_feature" title="Link to this definition">¶</a></dt>
+<dd><p>Obtain side information or generate item IDs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>Interaction</em> – Item features or an ID-only table.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.inter_matrix">
+<span class="sig-name descname"><span class="pre">inter_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'coo'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_field</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.inter_matrix" title="Link to this definition">¶</a></dt>
+<dd><p>Assemble a sparse user-by-item matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>form</strong> (<em>str</em>) – Sparse format, coo for coordinate or csr for compressed rows.
+Defaults to <code class="docutils literal notranslate"><span class="pre">'coo'</span></code>.</p></li>
+<li><p><strong>value_field</strong> (<em>str</em><em> or </em><em>None</em>) – Numeric interaction field, or None for unit
+weights. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>scipy.sparse.spmatrix</em> – Interaction weights indexed by user and item.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ValueError</strong> – An ID field or the requested weight is missing.</p></li>
+<li><p><strong>NotImplementedError</strong> – The sparse format is unsupported.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.history_item_matrix">
+<span class="sig-name descname"><span class="pre">history_item_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value_field</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.history_item_matrix" title="Link to this definition">¶</a></dt>
+<dd><p>Collect item histories for every user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value_field</strong> (<em>str</em><em> or </em><em>None</em>) – Numeric interaction field, or None for unit
+weights. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Padded item IDs, values and unpadded lengths as tensors.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The weight field is missing.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.history_user_matrix">
+<span class="sig-name descname"><span class="pre">history_user_matrix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value_field</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.history_user_matrix" title="Link to this definition">¶</a></dt>
+<dd><p>Collect user histories for every item.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value_field</strong> (<em>str</em><em> or </em><em>None</em>) – Numeric interaction field, or None for unit
+weights. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Padded user IDs, values and unpadded lengths as tensors.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The weight field is missing.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.dataset.dataset.Dataset.get_preload_weight">
+<span class="sig-name descname"><span class="pre">get_preload_weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.dataset.dataset.Dataset.get_preload_weight" title="Link to this definition">¶</a></dt>
+<dd><p>Access a preloaded feature matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>field</strong> (<em>str</em>) – Registered feature name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Weights sorted by internal token ID.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – No weights were loaded for this field.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.data.folds">
+<span id="deepcarskit-data-folds"></span><h2>deepcarskit.data.folds<a class="headerlink" href="#module-deepcarskit.data.folds" title="Link to this heading">¶</a></h2>
+<p>Partition raw rows, fit transforms on FIT and measure held-out coverage.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.folds.encode_fold">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.folds.</span></span><span class="sig-name descname"><span class="pre">encode_fold</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">held</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.folds.encode_fold" title="Link to this definition">¶</a></dt>
+<dd><p>Fit vocabularies, fill values and normalization on training rows only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Filtered raw interactions with split settings.</p></li>
+<li><p><strong>fit</strong> (<em>DataFrame</em>) – Nonempty training rows used to fit all transforms.</p></li>
+<li><p><strong>*held</strong> (<em>DataFrame</em>) – Validation and optional test rows in output order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Encoded dataset copies in FIT, then held-out order.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – FIT is empty, a reserved ID occurs or a column type is unsupported.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.folds.outer_indices">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.folds.</span></span><span class="sig-name descname"><span class="pre">outer_indices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.folds.outer_indices" title="Link to this definition">¶</a></dt>
+<dd><p>Assign raw row positions to seeded outer folds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Filtered raw interactions with split settings.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list</em> – Pairs of training and holdout indices, one per outer split.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Grouping is unsupported for the split.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.folds.inner_indices">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.folds.</span></span><span class="sig-name descname"><span class="pre">inner_indices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">train</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fold</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.folds.inner_indices" title="Link to this definition">¶</a></dt>
+<dd><p>Draw VALID from outer training rows while protecting FIT coverage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Filtered raw interactions with split settings.</p></li>
+<li><p><strong>train</strong> (<em>array-like</em>) – Outer training row positions.</p></li>
+<li><p><strong>fold</strong> (<em>int</em>) – Fold number, starting at one for cross-validation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – FIT frame, VALID frame and counts of draws and skips.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.folds.coverage">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.folds.</span></span><span class="sig-name descname"><span class="pre">coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">test</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.folds.coverage" title="Link to this definition">¶</a></dt>
+<dd><p>Measure coverage on the rows eligible for the selected task.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fit</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Encoded training partition.</p></li>
+<li><p><strong>valid</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Encoded validation partition.</p></li>
+<li><p><strong>test</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Encoded test partition from the same fold.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Fold counts, shares and context coverage diagnostics.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.folds.build_folds">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.folds.</span></span><span class="sig-name descname"><span class="pre">build_folds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.folds.build_folds" title="Link to this definition">¶</a></dt>
+<dd><p>Encode each fold independently and optionally persist the row indices.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Filtered raw interactions with split settings.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict or list</em> – One-based CV partitions or the only RS partition list.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The split is unsupported or FIT cannot be encoded.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.data.utils">
+<span id="deepcarskit-data-utils"></span><h2>deepcarskit.data.utils<a class="headerlink" href="#module-deepcarskit.data.utils" title="Link to this heading">¶</a></h2>
+<p>Create datasets, loaders, history masks and trusted split caches.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.create_dataset">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">create_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.create_dataset" title="Link to this definition">¶</a></dt>
+<dd><p>Load the local dataset appropriate for the configured model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Dataset</em> – Filtered interactions ready for splitting.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Dataset fields or contexts are invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.save_split_dataloaders">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">save_split_dataloaders</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataloaders</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.save_split_dataloaders" title="Link to this definition">¶</a></dt>
+<dd><p>Cache a set of loaders in the configured checkpoint directory.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>dataloaders</strong> (<em>tuple</em>) – Split loaders produced for this configuration.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes a local loader cache.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.load_split_dataloaders">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">load_split_dataloaders</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">saved_dataloaders_file</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.load_split_dataloaders" title="Link to this definition">¶</a></dt>
+<dd><p>Restore split loaders from a trusted file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>saved_dataloaders_file</strong> (<em>str</em><em> or </em><em>Path</em>) – Trusted loader cache to read.</p></li>
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a><em> or </em><em>None</em>) – Settings for the cache identity check. Defaults to
+<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Cached loaders after checking their identity.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Cache metadata is incompatible.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.data_preparation">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">data_preparation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_test</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.data_preparation" title="Link to this definition">¶</a></dt>
+<dd><p>Build FIT and VALID loaders and optionally include TEST.</p>
+<p>Ranking masks FIT history for VALID and adds VALID history for TEST.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+<li><p><strong>save</strong> (<em>bool</em>) – Compatibility flag. Use save_split_dataloaders to persist loaders.
+Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>include_test</strong> (<em>bool</em>) – Request TEST loaders when evaluate_test is enabled. Defaults
+to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Loaders for a holdout split or parallel lists of loaders for CV.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The configured partitions cannot be built.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.get_dataloader">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">get_dataloader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phase</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.get_dataloader" title="Link to this definition">¶</a></dt>
+<dd><p>Resolve the RecBole or context-aware loader for a stage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>phase</strong> (<em>str</em>) – Use train for fitting or evaluation for held-out data.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>type</em> – Loader class for the task and sampling strategy.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.get_used_ids">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">get_used_ids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.get_used_ids" title="Link to this definition">¶</a></dt>
+<dd><p>Collect observed items for each encoded user-context key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>numpy.ndarray</em> – Sets of item IDs indexed by query ID.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – Sampling is enabled and no unseen item is available.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.data.utils.create_samplers">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.data.utils.</span></span><span class="sig-name descname"><span class="pre">create_samplers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">built_datasets</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.utils.create_samplers" title="Link to this definition">¶</a></dt>
+<dd><p>Construct RecBole samplers for the two training stages.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and task.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
+<li><p><strong>built_datasets</strong> (<em>list</em>) – Encoded partitions in train and validation order.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Training and validation samplers, normally both None for labeled data.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="config.html" title="Previous document">Configuration</a>
+        </li>
+        <li>
+          <a href="model.html" title="Next document">Models and layers</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="trainer.html">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="config.html" title="previous chapter">Configuration</a></li>
+      <li>Next: <a href="model.html" title="next chapter">Models and layers</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>

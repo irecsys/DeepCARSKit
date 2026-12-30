@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Training and diagnostics &#8212; DeepCARSKit API</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
+    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Evaluation" href="evaluator.html" />
+    <link rel="prev" title="Models and layers" href="model.html" />
+
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+
+
+
+
+
+  </head><body>
+
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+              <div class="related top">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="model.html" title="Previous document">Models and layers</a>
+        </li>
+        <li>
+          <a href="evaluator.html" title="Next document">Evaluation</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+
+          <div class="body" role="main">
+
+  <section id="training-and-diagnostics">
+<h1>Training and diagnostics<a class="headerlink" href="#training-and-diagnostics" title="Link to this heading">¶</a></h1>
+<section id="module-deepcarskit.trainer">
+<span id="deepcarskit-trainer"></span><h2>deepcarskit.trainer<a class="headerlink" href="#module-deepcarskit.trainer" title="Link to this heading">¶</a></h2>
+<p>Expose the context-aware trainer alongside RecBole trainers.</p>
+</section>
+<section id="module-deepcarskit.trainer.diagnostics">
+<span id="deepcarskit-trainer-diagnostics"></span><h2>deepcarskit.trainer.diagnostics<a class="headerlink" href="#module-deepcarskit.trainer.diagnostics" title="Link to this heading">¶</a></h2>
+<p>Measure validation quality and report training signals without adjusting weights.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.NonFiniteLoss">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">NonFiniteLoss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loss</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.NonFiniteLoss" title="Link to this definition">¶</a></dt>
+<dd><p>Signal an invalid loss before applying an optimizer update.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.NonFiniteLoss.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loss</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.NonFiniteLoss.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Retain the invalid training loss for the diagnostic record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>loss</strong> (<em>float</em>) – Non-finite value observed before the next optimization step.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.DivergedRun">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">DivergedRun</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summary</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.DivergedRun" title="Link to this definition">¶</a></dt>
+<dd><p>Carry the recorded result of a run with a divergent fold.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.DivergedRun.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summary</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.DivergedRun.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Identify the first divergent fold in the completed summary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>summary</strong> (<em>dict</em>) – Completed run record containing at least one divergent fold.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.ValidationStats">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">ValidationStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.ValidationStats" title="Link to this definition">¶</a></dt>
+<dd><p>Track model and fixed baseline performance on identical validation rows.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.ValidationStats.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.ValidationStats.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Count positive FIT items once before the training loader shuffles rows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>fit</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – FIT rows before shuffling, used for fixed baseline statistics.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.ValidationStats.observe">
+<span class="sig-name descname"><span class="pre">observe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scores</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.ValidationStats.observe" title="Link to this definition">¶</a></dt>
+<dd><p>Record validation predictions or masked top-ten comparisons.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>scores</strong> (<em>torch.Tensor</em>) – Masked query-by-item scores or flat rating
+predictions.</p></li>
+<li><p><strong>users</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Local positive query indices, unused for
+ratings.</p></li>
+<li><p><strong>items</strong> (<em>torch.Tensor</em><em> or </em><em>None</em>) – Positive item IDs aligned with users, unused
+for ratings.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Appends detached statistics for the current batch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.ValidationStats.export">
+<span class="sig-name descname"><span class="pre">export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">validation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.ValidationStats.export" title="Link to this definition">¶</a></dt>
+<dd><p>Compare against FIT popularity or the FIT mean rating.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>validation</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – VALID partition in prediction order.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p><em>dict</em> –</p>
+<dl class="simple">
+<dt>Metric, model, baseline and spread, or an empty mapping without eligible</dt><dd><p>rows.</p>
+</dd>
+</dl>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.relative_gain">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">relative_gain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">first</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bigger</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.relative_gain" title="Link to this definition">¶</a></dt>
+<dd><p>Express an improvement as a fraction of the absolute starting score.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>first</strong> (<em>float</em><em> or </em><em>None</em>) – Initial finite score, or None if missing.</p></li>
+<li><p><strong>last</strong> (<em>float</em><em> or </em><em>None</em>) – Comparison score, or None if missing.</p></li>
+<li><p><strong>bigger</strong> (<em>bool</em>) – True to maximize a ranking score, False to minimize an error.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>float or None</em> – Signed gain, zero for an unchanged zero or None if undefined.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.diagnose">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">diagnose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">losses</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.diagnose" title="Link to this definition">¶</a></dt>
+<dd><p>Test a single fold against the configured thresholds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>options</strong> (<em>dict</em>) – Validated diagnostics switches and thresholds.</p></li>
+<li><p><strong>losses</strong> (<em>sequence</em>) – Training losses in epoch order.</p></li>
+<li><p><strong>**values</strong> (<em>object</em>) – Fold metrics, one-based epochs, early stopping state,
+evaluation count and baseline statistics.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Observations, derived changes and triggered signal names.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.messages">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">messages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.messages" title="Link to this definition">¶</a></dt>
+<dd><p>Format a separate warning for each triggered signal.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>list</em>) – Per-fold diagnostic records with fold IDs and signal names.</p></li>
+<li><p><strong>total</strong> (<em>int</em>) – Positive number of folds in this run.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Yields<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>str</em> – Signal, affected folds, values and suggested action.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="deepcarskit.trainer.diagnostics.report">
+<span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.diagnostics.</span></span><span class="sig-name descname"><span class="pre">report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.diagnostics.report" title="Link to this definition">¶</a></dt>
+<dd><p>Summarize signals across folds and log enabled warnings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>options</strong> (<em>dict</em>) – Validated diagnostics switches and thresholds.</p></li>
+<li><p><strong>rows</strong> (<em>list</em>) – Per-fold diagnostic records with fold IDs and signal names.</p></li>
+<li><p><strong>total</strong> (<em>int</em>) – Positive number of folds in this run.</p></li>
+<li><p><strong>logger</strong> (<em>logging.Logger</em>) – Destination for run messages.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict</em> – Enabled flag, thresholds, grouped signals and per-fold values.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.trainer.trainer">
+<span id="deepcarskit-trainer-trainer"></span><h2>deepcarskit.trainer.trainer<a class="headerlink" href="#module-deepcarskit.trainer.trainer" title="Link to this heading">¶</a></h2>
+<p>Train one fold, select on VALID and evaluate the selected state.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.TrainerWithBestEpoch">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.trainer.</span></span><span class="sig-name descname"><span class="pre">TrainerWithBestEpoch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.TrainerWithBestEpoch" title="Link to this definition">¶</a></dt>
+<dd><p>Recover the first epoch matching the selected RecBole validation score.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.TrainerWithBestEpoch.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trainer</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.TrainerWithBestEpoch.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Store the wrapped trainer for tracking the selected epoch.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>trainer</strong> (<em>Trainer</em>) – Wrapped trainer returning validation score, metrics and
+epoch.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.TrainerWithBestEpoch.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.TrainerWithBestEpoch.fit" title="Link to this definition">¶</a></dt>
+<dd><p>Delegate training and identify the earliest matching validation score.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>train_data</strong> (<em>DataLoader</em>) – Batches of FIT interactions.</p></li>
+<li><p><strong>valid_data</strong> (<em>DataLoader</em><em> or </em><em>None</em>) – Selection batches, or None to train without
+validation. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>**kwargs</strong> (<em>object</em>) – Additional training options passed to the wrapped trainer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Best score, validation metrics and selected epoch if found.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.trainer.trainer.</span></span><span class="sig-name descname"><span class="pre">CARSTrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer" title="Link to this definition">¶</a></dt>
+<dd><p>Extend RecBole with per-fold selection, same-context masks and diagnostic reports.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Initialize the fold optimizer, CARS collector and unrounded selection metric.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved settings for the current dataset, model and
+task.</p></li>
+<li><p><strong>model</strong> (<em>torch.nn.Module</em>) – Initialized recommender for this fold.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer.resume_checkpoint">
+<span class="sig-name descname"><span class="pre">resume_checkpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resume_file</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer.resume_checkpoint" title="Link to this definition">¶</a></dt>
+<dd><p>Restore a DeepCARSKit checkpoint on the trainer device.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>resume_file</strong> (<em>str</em><em> or </em><em>Path</em>) – Compatible fold checkpoint containing optimizer
+state.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Restores weights, optimizer, next epoch and validation results.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer.evaluate">
+<span class="sig-name descname"><span class="pre">evaluate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eval_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">load_best_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epoch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer.evaluate" title="Link to this definition">¶</a></dt>
+<dd><p>Score a fold without gradients and restore the caller’s training mode.</p>
+<p>Unlike RecBole’s default, this uses the current weights unless reloading
+is explicitly requested. The CARS evaluator retains raw VALID errors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>eval_data</strong> (<em>DataLoader</em><em> or </em><em>None</em>) – Validation or test batches, or None to skip
+evaluation.</p></li>
+<li><p><strong>load_best_model</strong> (<em>bool</em>) – Reload the selected checkpoint before scoring if
+True. Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>model_file</strong> (<em>str</em><em> or </em><em>Path</em><em> or </em><em>None</em>) – Explicit checkpoint or None for the trainer
+path. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>show_progress</strong> (<em>bool</em>) – Display per-batch progress when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>epoch</strong> (<em>int</em><em> or </em><em>None</em>) – Zero-based epoch for retained results, or None for the
+current epoch. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>dict or None</em> – Stage metrics, or None if no loader was supplied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer.save_best_per_uc">
+<span class="sig-name descname"><span class="pre">save_best_per_uc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">best_epoch</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer.save_best_per_uc" title="Link to this definition">¶</a></dt>
+<dd><p>Export retained user-context metrics for the selected epoch.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>best_epoch</strong> (<em>int</em>) – Zero-based index of a retained evaluation.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>None</em> – Writes the table or logs a warning if no structure was retained.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.trainer.trainer.CARSTrainer.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">valid_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">saved</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.trainer.trainer.CARSTrainer.fit" title="Link to this definition">¶</a></dt>
+<dd><p>Select strictly better VALID scores and restore the best in-memory state.</p>
+<p>Patience counts evaluations. Ties preserve the earlier epoch, and the
+returned triple adds a zero-based epoch to the RecBole score and metrics.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>train_data</strong> (<em>DataLoader</em>) – Batches of FIT interactions.</p></li>
+<li><p><strong>valid_data</strong> (<em>DataLoader</em><em> or </em><em>None</em>) – Selection batches, or None to train without
+validation. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>saved</strong> (<em>bool</em>) – Write checkpoints when True. Selection in memory is independent
+of this flag. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>show_progress</strong> (<em>bool</em>) – Display per-batch progress when True. Defaults to
+<code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>**kwargs</strong> (<em>object</em>) – Additional training options passed to the wrapped trainer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p><em>tuple</em> –</p>
+<dl class="simple">
+<dt>Best score, metric mapping and selected epoch, which is None without</dt><dd><p>selection.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#deepcarskit.trainer.diagnostics.NonFiniteLoss" title="deepcarskit.trainer.diagnostics.NonFiniteLoss"><strong>NonFiniteLoss</strong></a> – A training loss is NaN or infinite.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+              <div class="related bottom">
+                &nbsp;
+  <nav id="rellinks">
+    <ul>
+        <li>
+          &larr;
+          <a href="model.html" title="Previous document">Models and layers</a>
+        </li>
+        <li>
+          <a href="evaluator.html" title="Next document">Evaluation</a>
+          &rarr;
+        </li>
+    </ul>
+  </nav>
+              </div>
+
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">DeepCARSKit</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="quick_start.html">Running experiments</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data.html">Data and splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="model.html">Models and layers</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Training and diagnostics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="evaluator.html">Evaluation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="model.html" title="previous chapter">Models and layers</a></li>
+      <li>Next: <a href="evaluator.html" title="next chapter">Evaluation</a></li>
+  </ul></li>
+</ul>
+</div>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+
+
+    </div>
+
+
+
+
+  </body>
+</html>
