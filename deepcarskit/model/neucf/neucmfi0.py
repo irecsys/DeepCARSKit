@@ -21,8 +21,8 @@ from torch.nn.init import normal_
 
 from deepcarskit.model.context_recommender import ContextRecommender
 from deepcarskit.model.layers import ContextEmbedding
-from recbole.model.layers import MLPLayers
-from recbole.utils import InputType, EvaluatorType
+from deepcarskit._vendor.recbole.model.layers import MLPLayers
+from deepcarskit._vendor.recbole.utils import InputType, EvaluatorType
 
 
 class NeuCMFi0(ContextRecommender):

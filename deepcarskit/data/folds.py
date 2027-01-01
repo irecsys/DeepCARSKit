@@ -1,12 +1,13 @@
 """Partition raw rows, fit transforms on FIT and measure held-out coverage."""
 import copy
+import math
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
-from recbole.utils import FeatureType
+from deepcarskit._vendor.recbole.utils import FeatureType
 
 
 def encode_fold(data, fit, *held):
@@ -36,8 +37,10 @@ def encode_fold(data, fit, *held):
             tokens[key] = np.asarray(["[PAD]", "[UNK]"] + values, dtype=object)
             ids[key] = {v: i for i, v in enumerate(tokens[key])}
         elif data.field2type[key] == FeatureType.FLOAT:
-            series = fit[key]
-            fills[key] = float(series.mean()) if series.notna().any() else 0.
+            series = fit[key].astype(np.float64)
+            # Sum non-missing binary64 values in FIT row order, then divide once.
+            observed = series.dropna()
+            fills[key] = math.fsum(observed) / len(observed) if len(observed) else 0.
             if key != target and (config["normalize_all"] or key in (config["normalize_field"] or [])):
                 values = series.fillna(fills[key])
                 scales[key] = (float(values.min()), float(values.max()))
@@ -50,7 +53,7 @@ def encode_fold(data, fit, *held):
         part.raw = raw.reset_index(drop=True).copy()
         rating = config["RATING_FIELD"]
         part.rating_range = (float(fit[rating].min()), float(fit[rating].max()))
-        part.raw[rating] = part.raw[rating].fillna(fills[rating])
+        part.raw[rating] = part.raw[rating].astype(np.float64).fillna(fills[rating])
         part.field2type = data.field2type.copy()
         part.field2source = data.field2source.copy()
         part.field2seqlen = data.field2seqlen.copy()
@@ -58,15 +61,15 @@ def encode_fold(data, fit, *held):
         part.fill_values, part.normalization = fills, scales
         frame = part.raw.copy()
         for key, vocab in ids.items():
-            frame[key] = frame[key].map(vocab).fillna(1).astype("int64")
+            frame[key] = frame[key].astype(object).map(vocab).fillna(1).astype("int64")
         part.unseen_context = {k: int(frame[k].eq(1).sum()) for k in data.context_dims}
         part.cold_user = frame[data.uid_field].eq(1).to_numpy()
         part.cold_item = frame[data.iid_field].eq(1).to_numpy()
         for key, fill in fills.items():
-            frame[key] = frame[key].fillna(fill)
+            frame[key] = frame[key].astype(np.float64).fillna(fill)
         if config["ranking"]:
             rating = config["RATING_FIELD"]
-            threshold = config["threshold"][rating]
+            threshold = np.float64(config["threshold"][rating])
             values = frame[rating]
             label = config["LABEL_FIELD"]
             part.set_field_property(label, FeatureType.FLOAT, data.field2source[rating], 1)
@@ -94,7 +97,7 @@ def outer_indices(data):
     args = data.config["eval_args"]
     split, frame = args["split"], data.inter_feat
     seed = data.config["split_seed"]
-    groups = frame.groupby(data.uid_field, sort=True).indices
+    groups = frame.groupby(data.uid_field, sort=True, observed=False, group_keys=True, dropna=True).indices
     data.singleton_users = sum(len(g) == 1 for g in groups.values())
     data.logger.info(f"Users with one record: {data.singleton_users}")
     protocol = args["group_by"]
@@ -117,7 +120,7 @@ def outer_indices(data):
         else:
             order = rng.permutation(group)
         if "CV" in split:
-            assignment[order] = (np.arange(len(order)) + rng.randint(n)) % n
+            assignment[order] = (np.arange(len(order), dtype=np.int64) + rng.randint(n)) % n
         else:
             ratio = split["RS"][1] / sum(split["RS"])
             count = min(len(order) - 1, max(1, int(len(order) * ratio)))
@@ -142,9 +145,9 @@ def inner_indices(data, train, fold):
     strategy = args["valid_strategy"]
     rng = np.random.RandomState(config["split_seed"] + fold)
     rating = config["RATING_FIELD"]
-    values = data.inter_feat[rating].to_numpy()
-    threshold = config["threshold"][rating]
-    groups = frame.groupby(data.uid_field, sort=True).groups
+    values = data.inter_feat[rating].to_numpy(dtype=np.float64)
+    threshold = np.float64(config["threshold"][rating])
+    groups = frame.groupby(data.uid_field, sort=True, observed=False, group_keys=True, dropna=True).groups
     protected = [data.uid_field, data.iid_field, *data.context_dims, config["CONTEXT_SITUATION_FIELD"]]
     remaining = [(data.inter_feat[key].to_numpy(), Counter(frame[key])) for key in protected]
     selected, chosen = [], set()
@@ -200,7 +203,7 @@ def _evaluated(part):
     """Align coverage with ranking's warm positive queries or warm rating errors."""
     if part.config["ranking"]:
         key = part.config["RATING_FIELD"]
-        return part.raw.loc[~part.cold_item & part.raw[key].ge(part.config["threshold"][key])]
+        return part.raw.loc[~part.cold_item & part.raw[key].astype(np.float64).ge(np.float64(part.config["threshold"][key]))]
     return part.raw.loc[~(part.cold_user | part.cold_item)]
 
 
@@ -229,8 +232,8 @@ def _valid_coverage(fit, valid, test, report):
     if not fit.config["ranking"]:
         key = fit.config["RATING_FIELD"]
         for name, part in (("valid", valid), ("fit", fit)):
-            threshold = fit.config["threshold"][key]
-            report[name + "_positive_share"] = float(part.raw[key].ge(threshold).mean()) if len(part.raw) else None
+            threshold = np.float64(fit.config["threshold"][key])
+            report[name + "_positive_share"] = float(part.raw[key].astype(np.float64).ge(threshold).mean()) if len(part.raw) else None
             report[name + "_rating_distribution"] = {
                 str(value): int(n) for value, n in part.raw[key].value_counts().sort_index().items()}
         report["positive_share_delta_pp"] = (
@@ -272,11 +275,11 @@ def coverage(fit, valid, test):
 def _split_counts(data, fit, valid, held):
     """Count eligible users from split indices, without encoding or scoring held rows."""
     raw, uid, iid = data.inter_feat, data.uid_field, data.iid_field
-    warm = raw[iid].isin(fit.raw[iid]).to_numpy()
+    warm = raw[iid].isin(fit.raw[iid]).to_numpy(copy=True)
     if data.config["ranking"]:
         rating = data.config["RATING_FIELD"]
-        values = raw[rating].fillna(fit.fill_values[rating])
-        warm &= values.ge(data.config["threshold"][rating]).to_numpy()
+        values = raw[rating].astype(np.float64).fillna(fit.fill_values[rating])
+        warm &= values.ge(np.float64(data.config["threshold"][rating])).to_numpy()
     else:
         warm &= raw[uid].isin(fit.raw[uid]).to_numpy()
     observed = set(raw[uid].to_numpy()[held[warm[held]]])

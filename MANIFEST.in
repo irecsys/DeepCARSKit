@@ -1,4 +1,6 @@
-include README.md LICENSE requirements.txt requirements-lock-cpu.txt requirements-lock-cu117.txt
+include README.md LICENSE NOTICE requirements.txt requirements-lock-cpu.txt requirements-lock-cu126.txt
+include deepcarskit/_vendor/recbole/LICENSE deepcarskit/_vendor/recbole/README.md
+recursive-include deepcarskit/_vendor/recbole/properties *.yaml
 prune tests
 prune docs/api_src
 prune private

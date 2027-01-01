@@ -1,7 +1,7 @@
 """Serialize fold checkpoints and load them with explicit device placement."""
 import platform
 
-import recbole
+from deepcarskit._vendor import recbole
 import torch
 
 import deepcarskit

@@ -47,7 +47,7 @@ def rating_metrics(dataset, predictions, threshold, *, clipped_info=None):
     else:
         prediction = np.clip(prediction, *dataset.rating_range)
     errors = _errors(prediction, truth)
-    labels = ratings >= threshold
+    labels = ratings >= np.float64(threshold)
     if np.unique(labels).size < 2:
         warnings.warn("AUC undefined with only one class in the fold", UserWarning, stacklevel=2)
         auc = float("nan")

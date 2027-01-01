@@ -4,8 +4,8 @@
 
 """Collect query identities and predictions on the scoring device."""
 
-from recbole.evaluator.register import Register
-from recbole.evaluator import Collector, DataStruct
+from deepcarskit._vendor.recbole.evaluator.register import Register
+from deepcarskit._vendor.recbole.evaluator import Collector, DataStruct
 import torch
 
 

@@ -17,7 +17,7 @@ use_bias: true
 
 All six NeuCMF models accept `use_bias`. Set it to false for the original formulation or true to add user, item and context biases before activation. FM and DeepFM already have first-order terms and reject the extra switch when true.
 
-Top-N learns only from observed ratings. A rating at or above the threshold is positive, and a lower observed rating is negative. There is no negative sampling. Unobserved items can still be candidates at evaluation. Version 3.0 rejects `topn_softmax`. See [configuration](configuration.md) for supported options.
+Top-N learns only from observed ratings. A rating at or above the threshold is positive, and a lower observed rating is negative. There is no negative sampling. Unobserved items can still be candidates at evaluation. DeepCARSKit has rejected `topn_softmax` since 3.0. See [configuration](configuration.md) for supported options.
 
 ## Evaluation
 
@@ -31,6 +31,20 @@ Within each fold, the default ranking protocol gives every eligible user-context
 4. Use VALID for early stopping, tuning and the best archive. Restore the selected weights and evaluate TEST once per fold. Read `folds[].coverage` in `summary.json`, `coverage.csv` or `run.log` for counts and coverage. Both seeds are recorded in the summary and log.
 5. For ranking, use FIT items. Exclude cold positives and mask same-UC FIT history plus VALID history at TEST. Skip queries with no warm positive. A tie favors the lower internal item ID. Precision keeps K even with fewer candidates. F1 uses unrounded precision and recall.
 6. VALID and TEST compute MAE and RMSE only for users and items seen in FIT. Clip only out-of-range TEST predictions to the FIT rating range. Coverage includes total, warm, user-only cold, item-only cold and both cold. AUC uses all records and unclipped scores with labels at or above the threshold. A single class yields a warning and NaN (`null` in JSON).
+
+### Summation and reproducibility
+
+For cross-fold means and the user and fold means in protocol B, DeepCARSKit
+uses `math.fsum` for correctly rounded float64 summation, then divides once
+by the number of values. It preserves row order within a group, sorts group
+keys and combines folds in configured order. The per-query formulas and
+the weight assigned to each user or fold stay the same.
+
+For each floating-point field, the fill value uses the same summation in
+FIT row order over non-missing float64 values. An all-missing field gets
+zero. Optional min-max scaling uses the filled FIT values. VALID and TEST
+never contribute to these parameters. The final bits of a mean can differ
+from an older array reduction even if every input is identical.
 
 ### Metric definitions
 

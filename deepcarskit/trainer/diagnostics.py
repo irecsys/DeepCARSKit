@@ -45,7 +45,7 @@ class ValidationStats:
         self.batches = []
         if fit.config["ranking"]:
             key = fit.config["RATING_FIELD"]
-            positive = fit.raw[key].ge(fit.config["threshold"][key]).to_numpy()
+            positive = fit.raw[key].to_numpy(dtype=np.float64) >= np.float64(fit.config["threshold"][key])
             ids = fit.inter_feat[fit.iid_field][positive]
             self.popularity = torch.bincount(ids, minlength=fit.item_num).to(fit.config["device"])
 

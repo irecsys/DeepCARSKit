@@ -10,26 +10,17 @@ from pathlib import Path
 from setuptools import setup, find_packages
 
 install_requires = [
-    'numpy>=1.20,<1.24',
-    'torch>=1.13.1,<2.9',
-    'scipy==1.6.0',
-    'pandas>=1.4,<2',
-    'tqdm>=4.48.2,<5',
-    'colorlog==4.7.2',
-    'colorama==0.4.4',
-    'scikit-learn>=1.0,<1.7',
-    'pyyaml>=6,<7',
-    'tensorboard>=2.5,<3',
-    'recbole==1.0.1',
+    line for line in Path(__file__).with_name("requirements.txt").read_text(encoding="utf-8").splitlines()
+    if line and not line.startswith("#")
 ]
 
 setup_requires = []
 
 extras_require = {
-    'hyperopt': ['hyperopt>=0.2.4']
+    'hyperopt': ['hyperopt>=0.3.0']
 }
 
-classifiers = ["Programming Language :: Python :: 3.9"]
+classifiers = [f"Programming Language :: Python :: {v}" for v in ("3.11", "3.12", "3.13")]
 
 # Readthedocs requires Sphinx extensions to be specified as part of
 # install_requires in order to build properly.
@@ -40,7 +31,7 @@ if on_rtd:
 setup(
     name='deepcarskit',
     license='MIT',
-    version='3.0.0',
+    version='3.1.0',
     description='A Deep Learning Based Context-Aware Recommendation Library',
     long_description=Path(__file__).with_name("README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",
@@ -50,7 +41,7 @@ setup(
     packages=find_packages(include=('deepcarskit', 'deepcarskit.*'),
                            exclude=('tests', 'tests.*', '*.tests', '*.tests.*')),
     include_package_data=True,
-    python_requires=">=3.9,<3.10",
+    python_requires=">=3.11,<3.14",
     install_requires=install_requires,
     setup_requires=setup_requires,
     extras_require=extras_require,

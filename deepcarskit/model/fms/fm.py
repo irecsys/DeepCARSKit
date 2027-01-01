@@ -29,7 +29,7 @@ import torch.nn as nn
 from torch.nn.init import xavier_normal_
 
 from deepcarskit.model.context_recommender import ContextRecommender
-from recbole.model.layers import BaseFactorizationMachine
+from deepcarskit._vendor.recbole.model.layers import BaseFactorizationMachine
 
 
 class FM(ContextRecommender):

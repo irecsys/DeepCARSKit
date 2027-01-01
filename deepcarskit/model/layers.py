@@ -7,14 +7,14 @@
 
 """Define context-aware embedding lookups and the first-order FM term."""
 
-from recbole.model.layers import FMFirstOrderLinear
+from deepcarskit._vendor.recbole.model.layers import FMFirstOrderLinear
 
 
 import numpy as np
 import torch
 import torch.nn as nn
 
-from recbole.utils import FeatureType
+from deepcarskit._vendor.recbole.utils import FeatureType
 
 
 def fm_fields(dataset):
@@ -137,7 +137,7 @@ class FMFirstOrderLinear(FMFirstOrderLinear):
                 self.float_field_names.append(field_name)
                 self.float_field_dims.append(dataset.num(field_name))
         if len(self.token_field_dims) > 0:
-            self.token_field_offsets = np.array((0, *np.cumsum(self.token_field_dims)[:-1]), dtype=np.long)
+            self.token_field_offsets = np.array((0, *np.cumsum(self.token_field_dims)[:-1]), dtype=int)
             self.token_embedding_table = FMEmbedding(
                 self.token_field_dims, self.token_field_offsets, output_dim,
                 [k in dataset.context_dims for k in self.token_field_names]

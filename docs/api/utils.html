@@ -8,7 +8,7 @@
     <title>Utilities &#8212; DeepCARSKit API</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
-    <script src="_static/documentation_options.js?v=1af19cdc"></script>
+    <script src="_static/documentation_options.js?v=e781a39a"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -97,14 +97,14 @@
 <li><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Trusted cache file to deserialize.</p></li>
 <li><p><strong>kind</strong> (<em>str</em>) – Use dataset for interactions or loaders for fold-specific loaders.</p></li>
 <li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a><em> or </em><em>None</em>) – Expected settings, or None to omit the identity
-comparison.</p></li>
+comparison. Rebuilding an old cache requires settings.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>object</em> – Deserialized dataset or loaders.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – The checksum, kind, format or supplied identity does not match.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – Invalid cache or missing settings for rebuilding an old cache.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -234,16 +234,16 @@ identity. Presets further restrict the choice.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="deepcarskit.utils.utils.get_model">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.utils.</span></span><span class="sig-name descname"><span class="pre">get_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.utils.get_model" title="Link to this definition">¶</a></dt>
-<dd><p>Locate a model class by its registered name.</p>
+<dd><p>Locate a DeepCARSKit model by its case-sensitive name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>model_name</strong> (<em>str</em>) – Case-sensitive name of the recommender class.</p>
+<dd class="field-odd"><p><strong>model_name</strong> (<em>str</em>) – Name of the local recommender class.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>type</em> – Recommender class ready for construction.</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ValueError</strong> – No module provides the requested model.</p>
+<dd class="field-odd"><p><strong>ValueError</strong> – The name is outside the supported DeepCARSKit models.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -251,16 +251,19 @@ identity. Presets further restrict the choice.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="deepcarskit.utils.utils.get_trainer">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.utils.utils.</span></span><span class="sig-name descname"><span class="pre">get_trainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.utils.utils.get_trainer" title="Link to this definition">¶</a></dt>
-<dd><p>Choose a dedicated trainer or the RecBole fallback for the model type.</p>
+<dd><p>Return the shared DeepCARSKit trainer for a supported model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model_type</strong> (<em>ModelType</em>) – RecBole category used when no dedicated trainer exists.</p></li>
-<li><p><strong>model_name</strong> (<em>str</em>) – Case-sensitive name of the recommender class.</p></li>
+<li><p><strong>model_type</strong> (<em>ModelType</em>) – Retained for compatibility with existing calls.</p></li>
+<li><p><strong>model_name</strong> (<em>str</em>) – Case-sensitive name of the local recommender class.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>type</em> – Trainer class for the requested recommender.</p>
+<dd class="field-even"><p><em>type</em> – The CARSTrainer class.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The name is outside the supported DeepCARSKit models.</p>
 </dd>
 </dl>
 </dd></dl>

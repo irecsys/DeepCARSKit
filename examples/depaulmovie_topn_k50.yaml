@@ -1,4 +1,4 @@
-# DeepCARSKit 3.0.0. DePaulMovie ranking example through K = 50.
+# DeepCARSKit 3.1.0. DePaulMovie ranking example through K = 50.
 # Each comment gives the type, library default and task/model scope.
 # Both = ranking and rating. All = all eight models. Values below override defaults.
 # Use true or false for booleans. Strings must be nonempty unless null is allowed.
@@ -14,7 +14,7 @@ dataset: depaulmovie
 # output_preset (string, default topn_bce, Both/all)
 # Choices = topn_bce rating
 # topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and
-# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax is rejected in 3.0.
+# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax has been rejected since 3.0.
 # ranking (bool, default preset, Both/all)
 # True for topn_bce and false for rating. Omit to follow output_preset.
 # threshold_to_binary_label (bool, default preset, Both/all)

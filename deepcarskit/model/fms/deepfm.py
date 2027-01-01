@@ -29,8 +29,8 @@ import torch.nn as nn
 from torch.nn.init import xavier_normal_, constant_
 
 from deepcarskit.model.context_recommender import ContextRecommender
-from recbole.model.layers import BaseFactorizationMachine, MLPLayers
-from recbole.utils import EvaluatorType
+from deepcarskit._vendor.recbole.model.layers import BaseFactorizationMachine, MLPLayers
+from deepcarskit._vendor.recbole.utils import EvaluatorType
 
 
 class DeepFM(ContextRecommender):

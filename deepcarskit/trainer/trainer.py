@@ -22,9 +22,9 @@ from tqdm import tqdm
 from deepcarskit.data import LabledDataSortEvalDataLoader
 from deepcarskit.evaluator import CARSCollector
 from .diagnostics import NonFiniteLoss, ValidationStats, diagnose
-from recbole.trainer import Trainer
-from recbole.data import FullSortEvalDataLoader
-from recbole.utils import EvaluatorType, set_color, get_gpu_usage
+from deepcarskit._vendor.recbole.trainer import Trainer
+from deepcarskit._vendor.recbole.data import FullSortEvalDataLoader
+from deepcarskit._vendor.recbole.utils import EvaluatorType, set_color, get_gpu_usage
 from deepcarskit.evaluator import Evaluator
 
 class TrainerWithBestEpoch:

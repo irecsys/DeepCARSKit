@@ -1,13 +1,19 @@
-# Python 3.9.20. Direct dependencies tested on Linux x86_64.
-# Use requirements-lock-{cpu,cu117}.txt for exact runtimes.
-numpy==1.20.0
-torch>=1.13.1,<2.9
-scipy==1.6.0
-pandas==1.4.4
-tqdm==4.70.1
-colorlog==4.7.2
-colorama==0.4.4
-scikit-learn==1.6.1
-pyyaml==6.0.3
+# Direct requirements for Python 3.11 through 3.13. Use the 3.12 runtime locks for reproduction.
+numpy==2.4.6; python_version == "3.11"
+numpy==2.6.0; python_version != "3.11"
+torch>=2.6,<2.11
+scipy==1.17.1; python_version == "3.11"
+scipy==1.18.1; python_version != "3.11"
+pandas==3.1.2
+tqdm==4.70.1; python_version == "3.12"
+tqdm==4.70.2; python_version != "3.12"
+colorlog==4.7.2; python_version == "3.12"
+colorlog==6.12.0; python_version != "3.12"
+colorama==0.4.4; python_version == "3.12"
+colorama==0.4.6; python_version != "3.12"
+scikit-learn==1.10.0; python_version == "3.13"
+scikit-learn==1.6.1; python_version == "3.12"
+scikit-learn==1.9.1; python_version == "3.11"
+pyyaml==6.0.3; python_version == "3.12"
+pyyaml==6.0.5; python_version != "3.12"
 tensorboard==2.22.0
-recbole==1.0.1

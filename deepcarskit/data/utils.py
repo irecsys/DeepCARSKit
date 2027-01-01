@@ -22,10 +22,10 @@ import os
 from deepcarskit.utils.cache import load_cache, save_cache
 
 from deepcarskit.data.dataloader import *
-from recbole.data.dataloader import TrainDataLoader, NegSampleEvalDataLoader, KnowledgeBasedDataLoader, UserDataLoader
-from recbole.sampler import KGSampler, Sampler, RepeatableSampler
-from recbole.utils import ModelType, ensure_dir, get_local_time, set_color
-from recbole.utils import EvaluatorType
+from deepcarskit._vendor.recbole.data.dataloader import TrainDataLoader, NegSampleEvalDataLoader, KnowledgeBasedDataLoader, UserDataLoader
+from deepcarskit._vendor.recbole.sampler import KGSampler, Sampler, RepeatableSampler
+from deepcarskit._vendor.recbole.utils import ModelType, ensure_dir, get_local_time, set_color
+from deepcarskit._vendor.recbole.utils import EvaluatorType
 from logging import getLogger
 
 

@@ -20,7 +20,7 @@ import os
 import colorlog
 import re
 
-from recbole.utils.utils import get_local_time, ensure_dir
+from deepcarskit._vendor.recbole.utils.utils import get_local_time, ensure_dir
 from colorama import init
 
 log_colors_config = {

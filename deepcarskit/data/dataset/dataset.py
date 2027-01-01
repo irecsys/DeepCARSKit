@@ -29,8 +29,8 @@ import torch
 import torch.nn.utils.rnn as rnn_utils
 from scipy.sparse import coo_matrix
 
-from recbole.data.interaction import Interaction
-from recbole.utils import FeatureSource, FeatureType, get_local_time, set_color, EvaluatorType
+from deepcarskit._vendor.recbole.data.interaction import Interaction
+from deepcarskit._vendor.recbole.utils import FeatureSource, FeatureType, get_local_time, set_color, EvaluatorType
 from sklearn.model_selection import KFold, GroupKFold
 
 
@@ -433,7 +433,7 @@ class Dataset(object):
                     self.field2seqlen[field] = 1
             columns.append(field)   # David Wang: ['user_id', 'item_id', 'rating', 'timestamp']
             usecols.append(field_type)   # David Wang:  ['user_id:token', 'item_id:token', 'rating:float', 'timestamp:float']
-            dtype[field_type] = np.float64 if ftype == FeatureType.FLOAT else str
+            dtype[field_type] = np.float64 if ftype == FeatureType.FLOAT else object
 
         if len(columns) == 0:
             self.logger.warning(f'No columns has been loaded from [{source}]')
@@ -453,7 +453,7 @@ class Dataset(object):
             ftype = self.field2type[field]
             if not ftype.value.endswith('seq'):
                 continue
-            df[field].fillna(value='', inplace=True)
+            df[field] = df[field].fillna('')
             if ftype == FeatureType.TOKEN_SEQ:
                 df[field] = [np.array(list(filter(None, _.split(seq_separator)))) for _ in df[field].values]
             elif ftype == FeatureType.FLOAT_SEQ:
@@ -579,12 +579,18 @@ class Dataset(object):
             for field in feat:
                 ftype = self.field2type[field]
                 if ftype == FeatureType.TOKEN:
-                    feat[field].fillna(value=0, inplace=True)
+                    column = feat[field]
+                    # Raw text IDs and the integer padding token must coexist.
+                    if not pd.api.types.is_numeric_dtype(column):
+                        column = column.astype(object)
+                    feat[field] = column.where(column.notna(), 0)
                 elif ftype == FeatureType.FLOAT:
-                    feat[field].fillna(value=feat[field].mean(), inplace=True)
+                    column = feat[field].astype(np.float64)
+                    feat[field] = column.fillna(column.mean())
                 else:
-                    dtype = np.int64 if ftype == FeatureType.TOKEN_SEQ else np.float
-                    feat[field] = feat[field].apply(lambda x: np.array([], dtype=dtype) if isinstance(x, float) else x)
+                    dtype = np.int64 if ftype == FeatureType.TOKEN_SEQ else float
+                    feat[field] = [np.empty(0, dtype=dtype) if pd.api.types.is_scalar(x) and pd.isna(x)
+                                   else x for x in feat[field]]
 
     def _normalize(self):
         """Apply min-max scaling to the selected floating-point fields.
@@ -614,6 +620,7 @@ class Dataset(object):
             for feat in self.field2feats(field):
 
                 def norm(arr):
+                    arr = np.asarray(arr, dtype=np.float64)
                     mx, mn = max(arr), min(arr)
                     if mx == mn:
                         self.logger.warning(f'All the same value in [{field}] from [{feat}_feat].')
@@ -626,8 +633,8 @@ class Dataset(object):
                 if ftype == FeatureType.FLOAT:
                     feat[field] = norm(feat[field].values)
                 elif ftype == FeatureType.FLOAT_SEQ:
-                    split_point = np.cumsum(feat[field].agg(len))[:-1]
-                    feat[field] = np.split(norm(feat[field].agg(np.concatenate)), split_point)
+                    split_point = np.cumsum(feat[field].map(len).to_numpy(dtype=np.int64))[:-1]
+                    feat[field] = np.split(norm(np.concatenate(feat[field].tolist())), split_point)
 
     def _filter_nan_user_or_item(self):
         """Filter NaN user_id and item_id
@@ -640,14 +647,14 @@ class Dataset(object):
                     self.logger.warning(
                         f'In {name}_feat, line {list(dropped_feat + 2)}, {field} do not exist, so they will be removed.'
                     )
-                    feat.drop(feat.index[dropped_feat], inplace=True)
+                    setattr(self, name + '_feat', feat.drop(dropped_feat))
             if field is not None:
                 dropped_inter = self.inter_feat.index[self.inter_feat[field].isnull()]
                 if len(dropped_inter):
                     self.logger.warning(
                         f'In inter_feat, line {list(dropped_inter + 2)}, {field} do not exist, so they will be removed.'
                     )
-                    self.inter_feat.drop(self.inter_feat.index[dropped_inter], inplace=True)
+                    self.inter_feat = self.inter_feat.drop(dropped_inter)
 
     def _remove_duplication(self):
         """Average ratings for identical user, situation and item keys before splitting."""
@@ -656,11 +663,11 @@ class Dataset(object):
         frame = self.inter_feat
         keep = self.config["rm_dup_inter"] or "first"
         if self.time_field in frame and self.config["rm_dup_inter"]:
-            frame.sort_values(self.time_field, kind="stable", inplace=True)
+            frame = frame.sort_values(self.time_field, kind="stable")
         before = len(frame)
-        frame[rating] = frame.groupby(keys, sort=False)[rating].transform("mean")
-        frame.drop_duplicates(subset=keys, keep=keep, inplace=True)
-        self.merged_duplicates = before - len(frame)
+        frame[rating] = frame.groupby(keys, sort=False, observed=False, group_keys=True, dropna=True)[rating].transform("mean")
+        self.inter_feat = frame.drop_duplicates(subset=keys, keep=keep)
+        self.merged_duplicates = before - len(self.inter_feat)
 
     def _filter_by_inter_num(self):
         """Filter users and items until all counts meet their configured intervals.
@@ -696,11 +703,11 @@ class Dataset(object):
 
             if self.user_feat is not None:
                 dropped_user = self.user_feat[self.uid_field].isin(ban_users)
-                self.user_feat.drop(self.user_feat.index[dropped_user], inplace=True)
+                self.user_feat = self.user_feat.drop(self.user_feat.index[dropped_user])
 
             if self.item_feat is not None:
                 dropped_item = self.item_feat[self.iid_field].isin(ban_items)
-                self.item_feat.drop(self.item_feat.index[dropped_item], inplace=True)
+                self.item_feat = self.item_feat.drop(self.item_feat.index[dropped_item])
 
             dropped_inter = pd.Series(False, index=self.inter_feat.index)
             user_inter = self.inter_feat[self.uid_field]
@@ -713,7 +720,7 @@ class Dataset(object):
 
             dropped_index = self.inter_feat.index[dropped_inter]
             self.logger.debug(f'[{len(dropped_index)}] dropped interactions.')
-            self.inter_feat.drop(dropped_index, inplace=True)
+            self.inter_feat = self.inter_feat.drop(dropped_index)
 
     def _get_illegal_ids_by_inter_num(self, field, feat, inter_num, inter_interval=None):
         """Identify IDs whose interaction counts fall outside the allowed intervals.
@@ -801,7 +808,9 @@ class Dataset(object):
 
             field_val_interval = self._parse_intervals_str(val_intervals[field])
             for feat in self.field2feats(field):
-                feat.drop(feat.index[~self._within_intervals(feat[field].values, field_val_interval)], inplace=True)
+                name = next(n for n in self.feat_name_list if getattr(self, n) is feat)
+                keep = self._within_intervals(feat[field].values, field_val_interval)
+                setattr(self, name, feat.drop(feat.index[~keep]))
 
     def _reset_index(self):
         """Reset index for all feats in :attr:`feat_name_list`.
@@ -810,7 +819,7 @@ class Dataset(object):
             feat = getattr(self, feat_name)
             if feat.empty:
                 raise ValueError('Some feat is empty, please check the filtering settings.')
-            feat.reset_index(drop=True, inplace=True)
+            setattr(self, feat_name, feat.reset_index(drop=True))
 
     def _del_col(self, feat, field):
         """Delete columns
@@ -823,7 +832,7 @@ class Dataset(object):
         if isinstance(feat, Interaction):
             feat.drop(column=field)
         else:
-            feat.drop(columns=field, inplace=True)
+            del feat[field]
         for dct in [self.field2id_token, self.field2token_id, self.field2seqlen, self.field2source, self.field2type]:
             if field in dct:
                 del dct[field]
@@ -844,7 +853,7 @@ class Dataset(object):
             remained_iids = self.item_feat[self.iid_field].values
             remained_inter &= self.inter_feat[self.iid_field].isin(remained_iids)
 
-        self.inter_feat.drop(self.inter_feat.index[~remained_inter], inplace=True)
+        self.inter_feat = self.inter_feat.drop(self.inter_feat.index[~remained_inter])
 
     def _get_remap_list(self, field_list):
         """Transfer set of fields in the same remapping space into remap list.
@@ -914,7 +923,7 @@ class Dataset(object):
             if ftype == FeatureType.TOKEN:
                 tokens.append(feat[field].values)
             elif ftype == FeatureType.TOKEN_SEQ:
-                tokens.append(feat[field].agg(np.concatenate))
+                tokens.append(np.concatenate(feat[field].tolist()))
         split_point = np.cumsum(list(map(len, tokens)))[:-1]
         tokens = np.concatenate(tokens)
         return tokens, split_point
@@ -948,7 +957,7 @@ class Dataset(object):
             if ftype == FeatureType.TOKEN:
                 feat[field] = new_ids
             elif ftype == FeatureType.TOKEN_SEQ:
-                split_point = np.cumsum(feat[field].agg(len))[:-1]
+                split_point = np.cumsum(feat[field].map(len).to_numpy(dtype=np.int64))[:-1]
                 feat[field] = np.split(new_ids, split_point)
 
     def _change_feat_format(self):
@@ -1241,7 +1250,7 @@ class Dataset(object):
             float: Mean records per user.
         """
         if isinstance(self.inter_feat, pd.DataFrame):
-            return np.mean(self.inter_feat.groupby(self.uid_field).size())
+            return np.mean(self.inter_feat.groupby(self.uid_field, sort=True, observed=False, group_keys=True, dropna=True).size())
         else:
             return np.mean(list(Counter(self.inter_feat[self.uid_field].numpy()).values()))
 
@@ -1253,7 +1262,7 @@ class Dataset(object):
             float: Mean records per item.
         """
         if isinstance(self.inter_feat, pd.DataFrame):
-            return np.mean(self.inter_feat.groupby(self.iid_field).size())
+            return np.mean(self.inter_feat.groupby(self.iid_field, sort=True, observed=False, group_keys=True, dropna=True).size())
         else:
             return np.mean(list(Counter(self.inter_feat[self.iid_field].numpy()).values()))
 
@@ -1265,7 +1274,7 @@ class Dataset(object):
             float: Mean records per query key.
         """
         if isinstance(self.inter_feat, pd.DataFrame):
-            return np.mean(self.inter_feat.groupby(self.ucid_field).size())
+            return np.mean(self.inter_feat.groupby(self.ucid_field, sort=True, observed=False, group_keys=True, dropna=True).size())
         else:
             return np.mean(list(Counter(self.inter_feat[self.ucid_field].numpy()).values()))
 
@@ -1852,16 +1861,17 @@ class Dataset(object):
         """
         new_data = {}
         for k in data:
-            value = data[k].values
+            # pandas may expose a read-only view. Tensor storage must be writable.
+            value = data[k].to_numpy(copy=True)
             ftype = self.field2type[k]
             if ftype == FeatureType.TOKEN:
                 new_data[k] = torch.LongTensor(value)
             elif ftype == FeatureType.FLOAT:
                 new_data[k] = torch.FloatTensor(value)
             elif ftype == FeatureType.TOKEN_SEQ:
-                seq_data = [torch.LongTensor(d[:self.field2seqlen[k]]) for d in value]
+                seq_data = [torch.LongTensor(np.array(d[:self.field2seqlen[k]], copy=True)) for d in value]
                 new_data[k] = rnn_utils.pad_sequence(seq_data, batch_first=True)
             elif ftype == FeatureType.FLOAT_SEQ:
-                seq_data = [torch.FloatTensor(d[:self.field2seqlen[k]]) for d in value]
+                seq_data = [torch.FloatTensor(np.array(d[:self.field2seqlen[k]], copy=True)) for d in value]
                 new_data[k] = rnn_utils.pad_sequence(seq_data, batch_first=True)
         return Interaction(new_data)

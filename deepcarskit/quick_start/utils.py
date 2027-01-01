@@ -7,6 +7,17 @@ import pandas as pd
 from pathlib import Path
 from typing import List, Dict
 import json
+import math
+
+
+def _mean(values):
+    """Average scalar metrics in source row order using binary64 and one final division.
+
+    Within each group pandas preserves row order. User and context groups are
+    sorted by key. Cross-fold callers supply the configured fold order.
+    """
+    numbers = tuple(map(float, values))
+    return math.fsum(numbers) / len(numbers) if numbers else float("nan")
 
 
 def parse_fold_list(config) -> List[int]:
@@ -42,8 +53,8 @@ def aggregate_one_csv(csv_path: Path, user_col='uid', context_col='ucid') -> Dic
 
     if not csv_path.is_file() or not csv_path.stat().st_size:
         raise ValueError(f"Missing or empty fold CSV: {csv_path}")
-    df = pd.read_csv(csv_path)
-    if df.empty or not {user_col, context_col}.issubset(df) or df.isna().any().any():
+    df = pd.read_csv(csv_path, dtype={user_col: str, context_col: str}, keep_default_na=False)
+    if df.empty or not {user_col, context_col}.issubset(df) or df.isna().any().any() or df.eq("").any().any():
         raise ValueError(f"Invalid or empty fold CSV: {csv_path}")
 
     id_cols = {user_col, 'cid', context_col}
@@ -53,13 +64,13 @@ def aggregate_one_csv(csv_path: Path, user_col='uid', context_col='ucid') -> Dic
         raise ValueError(f"No metric columns found in {csv_path}")
 
     # Step 1: UC avg
-    uc_level = df.groupby([user_col, context_col])[metric_cols].mean()
+    uc_level = df.groupby([user_col, context_col], sort=True, observed=False, group_keys=True, dropna=True)[metric_cols].agg(_mean)
 
     # Step 2: user avg
-    user_level = uc_level.groupby(user_col).mean()
+    user_level = uc_level.groupby(user_col, sort=True, observed=False, group_keys=True, dropna=True).agg(_mean)
 
     # Step 3: fold avg
-    return user_level.mean().to_dict()
+    return user_level.apply(_mean).to_dict()
 
 
 def aggregate_folds(csv_files: List[Path], user_col='uid', context_col='ucid') -> Dict[str, float]:
@@ -85,7 +96,7 @@ def aggregate_folds(csv_files: List[Path], user_col='uid', context_col='ucid') -
     if not fold_results or any(set(r) != set(fold_results[0]) for r in fold_results):
         raise ValueError("Inconsistent fold metrics")
     df = pd.DataFrame(fold_results)
-    return df.mean().to_dict()
+    return df.apply(_mean).to_dict()
 
 
 def aggregate_summary(path):

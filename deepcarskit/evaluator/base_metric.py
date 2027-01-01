@@ -15,7 +15,7 @@
 """Define extension points for ranking and prediction metrics."""
 import numpy
 import torch
-from recbole.utils import EvaluatorType
+from deepcarskit._vendor.recbole.utils import EvaluatorType
 
 
 class AbstractMetric(object):

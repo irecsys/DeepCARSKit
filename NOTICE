@@ -1,0 +1,3 @@
+DeepCARSKit includes a subset of RecBole 1.0.1 in deepcarskit/_vendor/recbole.
+Copyright (c) 2020 RUCAIBox
+Distributed under the MIT License. See deepcarskit/_vendor/recbole/LICENSE.

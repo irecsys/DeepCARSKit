@@ -7,8 +7,6 @@
 import importlib
 import torch.nn as nn
 
-from recbole.utils.enum_type import ModelType
-
 
 def build_activation(name: str) -> nn.Module:
     """Create the requested PyTorch output activation.
@@ -42,65 +40,45 @@ def build_activation(name: str) -> nn.Module:
     return mapping[key]
 
 
+def _check_model_name(model_name):
+    from deepcarskit.config.configurator import CARS_MODELS
+
+    if model_name not in CARS_MODELS:
+        raise ValueError(f"Unsupported model {model_name!r}. Choose from {', '.join(CARS_MODELS)}.")
+
+
 def get_model(model_name):
-    """Locate a model class by its registered name.
+    """Locate a DeepCARSKit model by its case-sensitive name.
 
     Args:
-        model_name (str): Case-sensitive name of the recommender class.
+        model_name (str): Name of the local recommender class.
 
     Returns:
         type: Recommender class ready for construction.
 
     Raises:
-        ValueError: No module provides the requested model.
+        ValueError: The name is outside the supported DeepCARSKit models.
     """
-
-    model_submodule_recbole = [
-        'general_recommender',  'sequential_recommender', 'knowledge_aware_recommender',
-         'exlib_recommender'
-    ]
-
-    model_submodule_deepcarskit = [
-        'ae', 'fms', 'neucf'
-    ]
-
-    model_file_name = model_name.lower()
-    model_module = None
-    for submodule in model_submodule_deepcarskit:
-        module_path = '.'.join(['deepcarskit.model', submodule, model_file_name])
-        if importlib.util.find_spec(module_path, __name__):
-            model_module = importlib.import_module(module_path, __name__)
-            break
-
-    if model_module is None:
-        for submodule in model_submodule_recbole:
-            module_path = '.'.join(['recbole.model', submodule, model_file_name])
-            if importlib.util.find_spec(module_path, __name__):
-                model_module = importlib.import_module(module_path, __name__)
-                break
-
-    if model_module is None:
-        raise ValueError('`model_name` [{}] is not the name of an existing model.'.format(model_name))
-    model_class = getattr(model_module, model_name)
-    return model_class
+    _check_model_name(model_name)
+    family = "fms" if model_name in ("FM", "DeepFM") else "neucf"
+    module = importlib.import_module(f"deepcarskit.model.{family}.{model_name.lower()}")
+    return getattr(module, model_name)
 
 
 def get_trainer(model_type, model_name):
-    """Choose a dedicated trainer or the RecBole fallback for the model type.
+    """Return the shared DeepCARSKit trainer for a supported model.
 
     Args:
-        model_type (ModelType): RecBole category used when no dedicated trainer exists.
-        model_name (str): Case-sensitive name of the recommender class.
+        model_type (ModelType): Retained for compatibility with existing calls.
+        model_name (str): Case-sensitive name of the local recommender class.
 
     Returns:
-        type: Trainer class for the requested recommender.
+        type: The CARSTrainer class.
+
+    Raises:
+        ValueError: The name is outside the supported DeepCARSKit models.
     """
-    try:
-        return getattr(importlib.import_module('deepcarskit.trainer'), model_name + 'Trainer')
-    except AttributeError:
-        if model_type == ModelType.KNOWLEDGE:
-            return getattr(importlib.import_module('recbole.trainer'), 'KGTrainer')
-        elif model_type == ModelType.TRADITIONAL:
-            return getattr(importlib.import_module('recbole.trainer'), 'TraditionalTrainer')
-        else:
-            return getattr(importlib.import_module('deepcarskit.trainer'), 'CARSTrainer')
+    _check_model_name(model_name)
+    from deepcarskit.trainer import CARSTrainer
+
+    return CARSTrainer

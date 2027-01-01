@@ -7,9 +7,9 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from recbole.model.abstract_recommender import AbstractRecommender
+from deepcarskit._vendor.recbole.model.abstract_recommender import AbstractRecommender
 from deepcarskit.model.layers import ContextEmbedding, FMEmbedding, fm_fields
-from recbole.utils import ModelType, InputType, FeatureSource, FeatureType, set_color, EvaluatorType
+from deepcarskit._vendor.recbole.utils import ModelType, InputType, FeatureSource, FeatureType, set_color, EvaluatorType
 from deepcarskit.model.layers import FMFirstOrderLinear
 from deepcarskit.utils import build_activation
 
@@ -121,7 +121,7 @@ class ContextRecommender(AbstractRecommender):
                 self.float_field_dims.append(dataset.num(field_name))
             self.num_feature_field += 1
         if len(self.token_field_dims) > 0:
-            self.token_field_offsets = np.array((0, *np.cumsum(self.token_field_dims)[:-1]), dtype=np.long)
+            self.token_field_offsets = np.array((0, *np.cumsum(self.token_field_dims)[:-1]), dtype=int)
             self.token_embedding_table = FMEmbedding(
                 self.token_field_dims, self.token_field_offsets, self.embedding_size,
                 [k in self.CONTEXTS for k in self.token_field_names]

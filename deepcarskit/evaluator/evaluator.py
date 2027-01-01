@@ -1,7 +1,7 @@
 """Compute unrounded protocol A metrics and per-query records for protocol B."""
 import numpy as np
 import pandas as pd
-from recbole.evaluator.register import metrics_dict
+from deepcarskit._vendor.recbole.evaluator.register import metrics_dict
 
 from .protocol import rating_metrics
 

@@ -1,5 +1,5 @@
 """Adapt RecBole search to exclude divergent trials from selection."""
-from recbole.trainer import HyperTuning
+from deepcarskit._vendor.recbole.trainer import HyperTuning
 
 from deepcarskit.trainer.diagnostics import DivergedRun
 from .quick_start import _recorded_trial

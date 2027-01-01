@@ -28,7 +28,7 @@ from deepcarskit.utils import init_seed
 from .outputs import write_trial, write_coverage, atomic_json, create_run, log_to, plain, update_best_log
 from .significance import export_users, export_rows
 from .references import FixedPredictor, evaluate_reference
-from .utils import output_metrics_to_carskit, parse_fold_list
+from .utils import _mean, output_metrics_to_carskit, parse_fold_list
 
 
 THREAD_ENV = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
@@ -252,14 +252,14 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
             failure = plain(summary)
             atomic_json(folder / "summary.json", failure)
             raise DivergedRun(failure)
-        metrics = {k: sum(f["metrics"][k] for f in folds) / len(folds)
+        metrics = {k: _mean(f["metrics"][k] for f in folds)
                    for k in folds[0]["metrics"]}
-        score = sum(f["score"] for f in folds) / len(folds)
+        score = _mean(f["score"] for f in folds)
         logger.info(f"Data: {config['dataset']}, best valid by {config['model']}: {metrics}")
         logger.info("Folds hitting epoch limit: %s/%s", limit, len(folds))
         summary.update(best_valid_score=score, best_valid_result=metrics)
         if config["evaluate_test"]:
-            test_result = {k: sum(f["test_result"][k] for f in folds) / len(folds)
+            test_result = {k: _mean(f["test_result"][k] for f in folds)
                            for k in folds[0]["test_result"]}
             logger.info(f"TEST protocol A: {test_result}")
             write_coverage(folder, config["output_preset"], folds)

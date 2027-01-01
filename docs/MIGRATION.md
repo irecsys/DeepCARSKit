@@ -1,3 +1,53 @@
+# Migrating from 3.0.0 to 3.1.0
+
+## Install in a fresh environment
+
+Python 3.9 and 3.10 are no longer supported. To keep using Python 3.9,
+use release 3.0.0 with its original lock. For 3.1.0,
+use Python 3.11 through 3.13 and PyTorch `>=2.6,<2.11`. For exact
+reproduction, choose Python 3.12.16 and the [CPU](../requirements-lock-cpu.txt)
+or [CUDA 12.6](../requirements-lock-cu126.txt) lock. Both use PyTorch 2.10.0,
+NumPy 2.6.0, pandas 3.1.2, SciPy 1.18.1 and scikit-learn 1.6.1.
+Python 3.11 uses NumPy 2.4.6 and SciPy 1.17.1. See the
+[installation guide](../README.md#installation) for the commands.
+Hyperopt 0.3.0 or newer is optional for tuning.
+
+## Check integrations and cached data
+
+- Remove `recbole` from your installation steps. The library includes the
+  required RecBole 1.0.1 code and properties under the MIT license.
+  See [NOTICE](../NOTICE). Use the public DeepCARSKit imports.
+- Call `deepcarskit.utils.get_model` and `get_trainer` with `FM`, `DeepFM`,
+  `NeuCMF0i`, `NeuCMF0w`, `NeuCMFi0`, `NeuCMFw0`, `NeuCMFii` or `NeuCMFww`.
+  Other names raise `ValueError`. All supported models use `CARSTrainer`.
+- Restore trusted 3.x checkpoints with `load_data_and_model` as before.
+  With the matching configuration, DeepCARSKit detects old dataset and
+  loader caches, logs the change and rebuilds them without unpickling the
+  old payload. Keep the original data available. Pass `config` when
+  calling `load_split_dataloaders` directly.
+
+## Compare results
+
+All 168 one-epoch regression metrics are bit-identical between the 3.0.0 code
+on PyTorch 2.8 and the 3.1.0 CPU lock. In a direct comparison, full five-fold
+runs of 26 tuned configurations give identical protocol A metrics, best epochs
+and stopping epochs in every fold. Cross-fold averages and protocol B user and
+fold means may differ in the last one or two binary digits (at most about
+2e-16), because 3.1.0 sums them with correctly rounded arithmetic.
+
+Against the original 3.0.0 lock (PyTorch 1.13.1), changing to PyTorch 2.8
+affected individual training runs (single-run MAE differences of up to 0.02327
+in our checks). Across 26 tuned configurations, three-seed averages differed
+by up to 0.0078 on the primary metrics and met the per-configuration
+tolerances. A separate confirmatory study on 16 DePaulMovie configurations
+found MAE and Recall@10 equivalent within ±0.01. To reproduce 3.0.0 results
+exactly, use release 3.0.0 with its lock.
+
+The evaluation protocols and model equations are unchanged. FIT fill values,
+cross-fold means and protocol B means now use fixed-order float64 summation.
+Other data or environments may show last-bit changes in reductions.
+See [summation and reproducibility](evaluation.md#summation-and-reproducibility).
+
 # Migrating from DeepCARSKit 2.0.0 to 3.0.0
 
 Start from the new [config.yaml](../config.yaml), retrain the model and rerun
@@ -7,12 +57,17 @@ old best-log index cannot serve as version 3 results.
 ## Update the environment
 
 Use Python 3.9 and RecBole 1.0.1. Torch must satisfy `>=1.13.1,<2.9`.
-For exact reproduction, follow the [installation instructions](../README.md#installation)
-with Python 3.9.20, pip 25.3 and the CPU or cu117 runtime lock. Both pin
-Torch 1.13.1. A flexible installation can use a compatible Torch 2.x build.
+To reproduce the 3.0.0 installation, use the CPU or cu117 lock from tag
+`3.0.0` with Python 3.9.20 and pip 25.3. Those locks pin Torch 1.13.1.
+The range above describes release 3.0.0.
 
-A-066 applies the trained reference checks only in the matching environment,
-with absolute tolerance 1e-6 and relative tolerance zero. A different Torch
+### Trained comparisons
+
+The historical 3.9.20 fingerprints include pandas 1.4.4. PyTorch 2.8 CPU
+uses v5-base and the approved 1.13.1 builds use v4.
+
+A-066 limits trained comparisons to approved fingerprints. The historical
+v3 checks use absolute tolerance 1e-6 and relative tolerance zero. A different Torch
 random stream can change dropout and training. Other environments skip those
 trained comparisons and retain the functional and invariant checks.
 

@@ -2,11 +2,15 @@
 
 The detailed [YAML reference](../config.yaml) gives types, ranges, alternatives and task and model restrictions for every supported setting. The library uses a single primary configuration file. Each later layer in this list can override the earlier ones.
 
-1. RecBole defaults from overall, model, dataset and quick-start settings.
+1. RecBole 1.0.1 defaults from the bundled [overall, model, dataset and quick-start properties](../deepcarskit/_vendor/recbole/properties/).
 2. DeepCARSKit defaults, including the task-dependent validation strategy.
 3. YAML options. With explicit file arguments, the specified files replace the default file selection.
 4. Python `config_dict`, including model and dataset constructor arguments at the same priority.
 5. CLI options in the form `--key=value`. Dotted names reach nested values.
+
+An installed RecBole package has no effect on these defaults. `deepcarskit.utils.get_model` and `get_trainer` accept only the eight [DeepCARSKit model names](models.md). Both raise `ValueError` for other names. All eight models use `CARSTrainer`.
+
+When you load a trusted 3.x checkpoint with its configuration, the library detects older dataset and loader caches and rebuilds them from local data. Keep the source data available. Pass `config` when calling `load_split_dataloaders` directly to allow rebuilding.
 
 Repeat `--config_files` once per path and quote names containing spaces. Different definitions of one setting within a layer raise an error. Nested mappings merge recursively. Switching between CV and RS replaces the split block. Unknown keys are rejected with suggestions where available. Inspect the resolved values and sources in `config_provenance.json`. The following override keeps the existing grouping and mode.
 
@@ -104,7 +108,7 @@ The table gives the default when an option is omitted. Use YAML booleans `true` 
 | `eval_args.valid_ratio` | number | `0.1` |  | Both/all | For ratio only. A fraction strictly between zero and one of each user's outer training size, rounded down and limited to one through size minus one before filtering. |
 | `eval_args.mode` | string | `labeled` | labeled | Both/all | Only labeled is supported. Use observed labels and the warm catalog for ranking. |
 | `eval_args.order` | string | `RO` | RO TO | Both/all | RO shuffles with split_seed. TO orders by TIME_FIELD for RS only and requires that field. Whole-user CV uses disjoint groups. |
-| `output_preset` | string | `topn_bce` | topn_bce rating | Both/all | topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax is rejected in 3.0. |
+| `output_preset` | string | `topn_bce` | topn_bce rating | Both/all | topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax has been rejected since 3.0. |
 | `ranking` | bool | `preset` |  | Both/all | True for topn_bce and false for rating. Omit to follow output_preset. |
 | `threshold_to_binary_label` | bool | `preset` |  | Both/all | True for topn_bce and false for rating. Omit to use the preset. |
 | `loss` | string | `preset` | bce mse | Both/all | bce for binary ranking, mse for raw rating. Other pairings fail validation. |

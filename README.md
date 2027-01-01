@@ -1,6 +1,6 @@
 # DeepCARSKit
 
-Predict a rating or recommend a ranked list of items for a user in context. For example, a movie recommendation can depend on the time, venue and company. DeepCARSKit uses [RecBole](https://recbole.io/) and PyTorch.
+Predict a rating or recommend a ranked list of items for a user in context. For example, a movie recommendation can depend on the time, venue and company. DeepCARSKit uses PyTorch and includes a subset of [RecBole](https://recbole.io/) 1.0.1. No separate RecBole installation is needed. See [NOTICE](NOTICE) for attribution.
 
 - **FM** models pairwise interactions between the user, item and context fields.
 - **DeepFM** shares field embeddings between FM and a neural network.
@@ -10,16 +10,16 @@ Predict a rating or recommend a ranked list of items for a user in context. For 
 
 ## Installation
 
-Use Python 3.9 and PyTorch `>=1.13.1,<2.9`. Run the Bash commands below from the repository root. The checkout includes data, examples and documentation. The wheel installs the library.
+DeepCARSKit 3.1.0 supports Python 3.11 through 3.13. For exact reproduction, use Python 3.12.16 and the appropriate runtime lock. Run the Bash commands below from the repository root. The checkout includes data, examples and documentation. The wheel installs the library.
 
-### Exact reproduction
+### Locked installation
 
-Use Python 3.9.20 on Linux x86-64. The reference builds use pip 25.3 and PyTorch 1.13.1. Choose one runtime lock. The commands below default to [CPU](requirements-lock-cpu.txt). For [CUDA 11.7](requirements-lock-cu117.txt), set the environment variable `DCK_BUILD` to `cu117` before starting and use a compatible NVIDIA driver. Use a separate virtual environment for each build.
+Use Python 3.12.16 on Linux x86-64. The locks use pip 25.3 and PyTorch 2.10.0. Choose one runtime lock. The commands below default to [CPU](requirements-lock-cpu.txt). For [CUDA 12.6](requirements-lock-cu126.txt), set the environment variable `DCK_BUILD` to `cu126` before starting and use a compatible NVIDIA driver. Use a separate virtual environment for each build.
 
 ```bash
 kind="${DCK_BUILD:-cpu}"
 env_dir="${DCK_VENV:-.venv-$kind}"
-python3.9 -m venv "$env_dir"
+python3.12 -m venv "$env_dir"
 source "$env_dir/bin/activate"
 python -V
 python -m pip install pip==25.3
@@ -28,9 +28,9 @@ python -m pip install --no-deps -e .
 python -m pip check
 ```
 
-### Flexible installation
+### Installation on other supported Python versions
 
-In an activated Python 3.9 environment, let [setup.py](setup.py) resolve the supported ranges. [requirements.txt](requirements.txt) lists the tested direct dependencies and the supported torch range.
+In an activated Python 3.11, 3.12 or 3.13 environment, [setup.py](setup.py) reads the direct dependencies from [requirements.txt](requirements.txt). PyTorch 2.6 through 2.10 is supported. CPU functional checks on Python 3.12.16 passed with PyTorch 2.6.0, 2.7.1, 2.8.0, 2.9.1 and 2.10.0. Training results can change between versions. Use a runtime lock above to reproduce the reference results. The NumPy, SciPy and scikit-learn versions depend on the Python version. For optional tuning, use `python -m pip install -e '.[hyperopt]'` to include Hyperopt 0.3.0 or newer.
 
 ```bash
 python -m pip install -e .
@@ -43,6 +43,8 @@ After either installation, run the following command to see the installed versio
 ```bash
 python check_environment.py
 ```
+
+For a locked installation, expect PyTorch `2.10.0+cpu` and build `CPU`, or `2.10.0+cu126` and build `CUDA 12.6`. Both locks were tested on Python 3.12.16. To run the examples on a GPU, append `--use_gpu=true --gpu_id=0` to each training command. We recommend one training process per GPU.
 
 A seed does not guarantee identical training across devices or PyTorch versions. Use the locked environment when comparing results.
 
@@ -61,7 +63,7 @@ Keep the context dimensions in a consistent order. `contexts` identifies a compl
 
 Edit [config.yaml](config.yaml) for a default run or pass an [example](examples/) with `--config_files`. An explicit file replaces the default file selection. Later layers override earlier ones in this order.
 
-1. RecBole and then DeepCARSKit defaults
+1. Bundled RecBole 1.0.1 properties, then DeepCARSKit defaults
 2. YAML settings
 3. Python `config_dict`
 4. Command-line overrides such as `--epochs=5` or `--eval_args.split.num_processes=1`
@@ -97,6 +99,8 @@ Find the TEST metrics in `summary.json` in the [run directory](#outputs). For a 
 ## Outputs
 
 Open `runs_out/<dataset>/<model>/<run_id>/` for `run.log`, the effective configuration and its provenance, `summary.json` and fold directories. A strict improvement on validation updates `best_index.json` and `best/<dataset>/<model>/<metric>/` under the output root.
+
+Load checkpoints only from trusted sources because `torch.load` can execute code.
 
 The commands above also write `fold_k/test_per_query.csv.gz` for Top-N and `fold_k/test_predictions.csv.gz` for rating. See [output files](docs/evaluation.md#outputs), [paired comparisons](docs/evaluation.md#paired-comparisons) and [training diagnostics](docs/evaluation.md#training-diagnostics).
 

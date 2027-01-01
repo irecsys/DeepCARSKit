@@ -4,11 +4,12 @@
 
 """Group labeled records by raw user and situation for full-sort evaluation."""
 
+import numpy as np
 import pandas as pd
 import torch
 
-from recbole.data.dataloader.general_dataloader import FullSortEvalDataLoader
-from recbole.data.interaction import Interaction
+from deepcarskit._vendor.recbole.data.dataloader.general_dataloader import FullSortEvalDataLoader
+from deepcarskit._vendor.recbole.data.interaction import Interaction
 from logging import getLogger
 
 class FullSortEvalDataLoader(FullSortEvalDataLoader):
@@ -58,11 +59,12 @@ class LabledDataSortEvalDataLoader(FullSortEvalDataLoader):
         uid, iid, uc = dataset.uid_field, dataset.iid_field, dataset.ucid_field
         ctx = config["CONTEXT_SITUATION_FIELD"]
         label, rating = config["LABEL_FIELD"], config["RATING_FIELD"]
-        threshold = config["threshold"][rating]
+        threshold = np.float64(config["threshold"][rating])
+        ratings = raw[rating].to_numpy(dtype=np.float64)
         queries, self.history, self.positives = [], [], []
         self.excluded_positives = self.skipped_queries = 0
-        for key, indices in raw.groupby(uc, sort=False).indices.items():
-            keep = raw[rating].to_numpy()[indices] >= threshold
+        for key, indices in raw.groupby(uc, sort=False, observed=False, group_keys=True, dropna=True).indices.items():
+            keep = ratings[indices] >= threshold
             cold = dataset.cold_item[indices]
             self.excluded_positives += int((keep & cold).sum())
             keep &= ~cold

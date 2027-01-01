@@ -15,6 +15,13 @@ def probe(get_value, fallback="unknown"):
 def main():
     """Describe the build separately from the hardware visible to this process."""
     print(f"Python version: {platform.python_version()}")
+    for package in ("numpy", "pandas", "scipy", "scikit-learn", "hyperopt"):
+        print(f"{package} version:", probe(lambda: metadata.version(package), "not installed"))
+    try:
+        from deepcarskit._vendor import recbole
+        print("Bundled RecBole version:", recbole.__version__)
+    except ImportError:
+        print("Bundled RecBole version: unavailable")
     try:
         import torch
     except Exception:

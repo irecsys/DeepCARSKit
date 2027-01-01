@@ -1,3 +1,27 @@
+# 3.1.0 - 2027-01-01
+
+- Python 3.11 through 3.13 and PyTorch 2.6 through 2.10 are supported.
+  Python 3.9 and 3.10 are no longer supported. Release 3.0.0 requires Python 3.9.
+  The Python 3.12.16 CPU and CUDA 12.6 locks use PyTorch 2.10.0, NumPy 2.6.0,
+  pandas 3.1.2, SciPy 1.18.1 and scikit-learn 1.6.1. Both builds passed
+  the reference checks. Hyperopt 0.3.0 or newer is optional for tuning.
+- A [bundled MIT-licensed subset](../NOTICE) of RecBole 1.0.1 supplies the
+  required code and settings. A separate RecBole installation is unnecessary.
+  `get_model` and `get_trainer` now accept only DeepCARSKit model names.
+- With the matching configuration, loading a trusted 3.x checkpoint
+  automatically rebuilds old dataset and loader caches.
+- Data loading handles copy-on-write, missing values, string IDs and
+  read-only array storage explicitly. Fixed-order float64 summation is used
+  for FIT fill values, cross-fold summaries and protocol B user means.
+- On the one-epoch regression check, the 3.0.0 code on PyTorch 2.8 and the
+  3.1.0 CPU lock match on all 168 metrics. For 26 tuned configurations,
+  all five folds match on protocol A metrics, best and stopping epochs.
+  Cross-fold averages and protocol B means can differ in the last bits.
+  Switching from the original PyTorch 1.13.1 lock to 2.8 changed single-run
+  MAE by up to about 0.02. A confirmatory check of 16 DePaulMovie
+  configurations found MAE and Recall@10 equivalent within ±0.01.
+  See the [migration guide](MIGRATION.md) for the comparison and exact locks.
+
 # DeepCARSKit 3.0.0
 
 Version 3 changes the evaluation population and how training epochs are chosen.

@@ -5,7 +5,7 @@
 """Resolve RecBole defaults, CARS options and task-specific output settings."""
 
 from deepcarskit.utils.utils import get_model
-from recbole.config import Config
+from deepcarskit._vendor.recbole.config import Config
 from .schema import DEFAULTS, VALID_DEFAULTS, ConfigError, merge, merge_peers, validate_keys, validate_values
 from .loader import ConfigLoader, load_yaml
 from pathlib import Path

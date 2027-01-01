@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .utils import _mean
+
 
 RANKING = ("Metrics at K use warm truth, stable FIT item order and zeros for missing ranks. "
            "Precision uses K, recall uses truth size, NDCG uses ideal DCG, MRR uses the "
@@ -49,8 +51,8 @@ def export_rows(config, evaluator, struct, loader):
     rating = config["RATING_FIELD"]
     if config["ranking"]:
         selected, skipped, reasons = [], [], []
-        positive = data.raw[rating].ge(config["threshold"][rating]).to_numpy()
-        for indices in keys.groupby("uc_id", sort=False).indices.values():
+        positive = data.raw[rating].to_numpy(dtype=np.float64) >= np.float64(config["threshold"][rating])
+        for indices in keys.groupby("uc_id", sort=False, observed=False, group_keys=True, dropna=True).indices.values():
             if (positive[indices] & ~data.cold_item[indices]).any():
                 selected.append(indices[0])
             else:
@@ -76,7 +78,7 @@ def export_rows(config, evaluator, struct, loader):
     _write(folder / "test_predictions.csv.gz", frame, "Reported scores clip to FIT range. "
            "Errors use reported minus true rating. Only warm users and items have errors.")
     summary = []
-    for indices in keys.groupby("uc_id", sort=False).indices.values():
+    for indices in keys.groupby("uc_id", sort=False, observed=False, group_keys=True, dropna=True).indices.values():
         values = error[indices[warm[indices]]]
         summary.append((indices[0], len(values), np.abs(values).mean() if values.size else None,
                         np.sqrt(np.square(values).mean()) if values.size else None))
@@ -100,15 +102,20 @@ def export_users(folder, folds):
     group = ["dataset", "model", "task", "run_id", "split_seed", "seed", "fold", "user_id"]
     for record in folds:
         path = folder / f"fold_{record['fold']}/test_per_query.csv.gz"
-        queries = pd.read_csv(path, skiprows=1, keep_default_na=False, dtype={"user_id": str},
-                              float_precision="round_trip")
+        # Parse the exported 17-digit fields once, without pandas' float parser.
+        queries = pd.read_csv(path, skiprows=1, keep_default_na=False, dtype=str)
         metrics = [key for key in queries if "@" in key]
-        table = queries.groupby(group, as_index=False)[metrics].mean()
+        queries["fold"] = queries["fold"].astype(np.int64)
+        for key in metrics:
+            queries[key] = queries[key].map(float)
+        table = queries.groupby(group, as_index=False, sort=True, observed=False,
+                                group_keys=True, dropna=True)[metrics].agg(_mean)
         tables.append(table)
     users = pd.concat(tables, ignore_index=True)
     _write(folder / "test_per_user.csv.gz", users, "Protocol B averages UCs per user per fold. " + RANKING)
-    values = users.groupby("fold")[metrics].mean().reindex([r["fold"] for r in folds], fill_value=0.)
-    result = values.mean().to_dict()
+    values = users.groupby("fold", sort=True, observed=False, group_keys=True, dropna=True)[metrics].agg(_mean)
+    values = values.reindex([r["fold"] for r in folds], fill_value=0.)
+    result = values.apply(_mean).to_dict()
     for key in metrics:
         other = key.replace("precision@", "recall@")
         if other != key and other in result:

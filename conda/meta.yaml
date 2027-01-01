@@ -1,27 +1,35 @@
 package:
   name: deepcarskit
-  version: 3.0.0
+  version: 3.1.0
 
 source:
   path: ../
 
 requirements:
   host:
-    - python >=3.9,<3.10
+    - python >=3.11,<3.14
+    - pip
     - setuptools
   run:
-    - python >=3.9,<3.10
-    - numpy >=1.20,<1.24
-    - pytorch >=1.13.1,<2.9
-    - scipy ==1.6.0
-    - pandas >=1.4,<2
-    - tqdm >=4.48.2,<5
-    - colorlog ==4.7.2
-    - colorama ==0.4.4
-    - scikit-learn >=1.0,<1.7
-    - pyyaml >=6,<7
-    - tensorboard >=2.5,<3
-    - recbole ==1.0.1
+    - python >=3.11,<3.14
+    - numpy ==2.4.6  # [py==311]
+    - numpy ==2.6.0  # [py!=311]
+    - pytorch >=2.6,<2.11
+    - scipy ==1.17.1  # [py==311]
+    - scipy ==1.18.1  # [py!=311]
+    - pandas ==3.1.2
+    - tqdm ==4.70.1  # [py==312]
+    - tqdm ==4.70.2  # [py!=312]
+    - colorlog ==4.7.2  # [py==312]
+    - colorlog ==6.12.0  # [py!=312]
+    - colorama ==0.4.4  # [py==312]
+    - colorama ==0.4.6  # [py!=312]
+    - scikit-learn ==1.10.0  # [py==313]
+    - scikit-learn ==1.6.1  # [py==312]
+    - scikit-learn ==1.9.1  # [py==311]
+    - pyyaml ==6.0.3  # [py==312]
+    - pyyaml ==6.0.5  # [py!=312]
+    - tensorboard ==2.22.0
 test:
   imports:
     - deepcarskit
