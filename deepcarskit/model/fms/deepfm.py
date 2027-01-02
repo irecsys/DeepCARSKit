@@ -28,16 +28,16 @@ Share field embeddings between the factorization machine and an MLP.
 import torch.nn as nn
 from torch.nn.init import xavier_normal_, constant_
 
-from deepcarskit.model.context_recommender import ContextRecommender
+from deepcarskit.model.fms._base import _FMRecommender
 from deepcarskit._vendor.recbole.model.layers import BaseFactorizationMachine, MLPLayers
 from deepcarskit._vendor.recbole.utils import EvaluatorType
 
 
-class DeepFM(ContextRecommender):
+class DeepFM(_FMRecommender):
     """Share field embeddings between the factorization machine and an MLP.
 
-    The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-    preset fits raw ratings with MSE and a configurable output activation.
+    By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+    ranking losses use raw scores. Rating fits raw values with MSE.
     Shared settings include ``model``, ``device``, ``USER_ID_FIELD``, ``ITEM_ID_FIELD``,
     ``CONTEXT_SITUATION_FIELD``, ``LABEL_FIELD``, ``RATING_FIELD``, ``embedding_size``,
     ``ranking``, ``loss`` and ``out_activation`` resolved from ``output_preset``.
@@ -75,6 +75,12 @@ class DeepFM(ContextRecommender):
         self.token_embedding_table.zero_context_rows()
         self.first_order_linear.token_embedding_table.zero_context_rows()
 
+    def ranking_constant_parameters(self):
+        """Cancel the deep intercept as well as the shared FM offsets."""
+        params = super().ranking_constant_parameters()
+        params["deep_predict_layer.bias"] = self.deep_predict_layer.bias * 0
+        return params
+
     def _init_weights(self, module):
         """Initialize supported submodules and preserve reserved embedding rows."""
         if isinstance(module, nn.Embedding):
@@ -104,15 +110,17 @@ class DeepFM(ContextRecommender):
         return y.squeeze(-1)
 
     def calculate_loss(self, interaction):
-        """Evaluate the configured pointwise loss with the task-specific target.
+        """Evaluate the configured training objective on rows or candidate groups.
 
         Args:
             interaction (Interaction): Encoded examples including binary labels for
                 ranking or raw ratings for regression.
 
         Returns:
-            torch.Tensor: Scalar mean BCE or MSE for the batch.
+            torch.Tensor: Scalar mean loss over rows, valid pairs or candidate groups.
         """
+        if self._grouped:
+            return self._ranking_loss(interaction)
         label = interaction[self.LABEL]
         output = self.forward(interaction)
         return self.loss(output, label)

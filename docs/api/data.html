@@ -8,7 +8,7 @@
     <title>Data and splitting &#8212; DeepCARSKit API</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
-    <script src="_static/documentation_options.js?v=e781a39a"></script>
+    <script src="_static/documentation_options.js?v=3b60e411"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -957,6 +957,52 @@ to <code class="docutils literal notranslate"><span class="pre">False</span></co
 <dd class="field-even"><p><em>tuple</em> – Training and validation samplers, normally both None for labeled data.</p>
 </dd>
 </dl>
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.data.negative_sampler">
+<span id="deepcarskit-data-negative-sampler"></span><h2>deepcarskit.data.negative_sampler<a class="headerlink" href="#module-deepcarskit.data.negative_sampler" title="Link to this heading">¶</a></h2>
+<p>Build deterministic training examples from one unshuffled FIT partition.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.data.negative_sampler.NegativeSampler">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.data.negative_sampler.</span></span><span class="sig-name descname"><span class="pre">NegativeSampler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.negative_sampler.NegativeSampler" title="Link to this definition">¶</a></dt>
+<dd><p>Index rated and positive items by raw UC or user within a single FIT fold.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">negative_sampling</span></code> options select the exclusion <code class="docutils literal notranslate"><span class="pre">scope</span></code>,
+<code class="docutils literal notranslate"><span class="pre">num_neg</span></code> distinct draws per positive, <code class="docutils literal notranslate"><span class="pre">low_rating_role</span></code> and the
+sampled or full <code class="docutils literal notranslate"><span class="pre">softmax_candidates</span></code> pool. Each epoch uses a NumPy
+generator seeded by the training seed and zero-based epoch. Full
+softmax enumerates the pool without drawing. VALID and TEST rows
+never enter this index.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.negative_sampler.NegativeSampler.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.negative_sampler.NegativeSampler.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Capture the original FIT order before any epoch shuffle.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved ranking settings.</p></li>
+<li><p><strong>fit</strong> (<a class="reference internal" href="#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Encoded FIT rows and their aligned raw identifiers.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.data.negative_sampler.NegativeSampler.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epoch</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.data.negative_sampler.NegativeSampler.sample" title="Link to this definition">¶</a></dt>
+<dd><p>Draw negatives in fixed FIT row order without using a global generator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>epoch</strong> (<em>int</em>) – Zero-based training epoch.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>tuple</em> – Kept positive row indices, ordered candidate arrays, BCE low
+row indices and per-epoch counts. Full softmax returns every eligible
+non-target item in ascending order.</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 </section>

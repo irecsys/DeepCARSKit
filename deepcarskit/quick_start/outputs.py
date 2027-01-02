@@ -84,7 +84,7 @@ def write_coverage(folder, task, folds):
 
     Args:
         folder (Path): Existing run directory.
-        task (str): Name of the task, topn_bce or rating.
+        task (str): Output preset, one of rating, topn_bce, topn_bpr or topn_softmax.
         folds (list): Fold records in evaluation order.
 
     Returns:
@@ -155,6 +155,9 @@ def _archive(config, log, score):
 def update_best_log(config, newlog, best_valid_result):
     """Update the best index under a lock only on strict VALID improvement.
 
+    New keys contain the dataset, model, output preset, sampling signature
+    and lowercase metric. Existing three-part keys remain intact.
+
     Args:
         config (CARSConfig): Resolved settings for the current dataset, model and task.
         newlog (str or Path): Log file of the completed run.
@@ -173,7 +176,14 @@ def update_best_log(config, newlog, best_valid_result):
     root = Path(config["output_dir"])
     root.mkdir(parents=True, exist_ok=True)
     index = root / "best_index.json"
-    key = json.dumps([config["dataset"], config["model"], metric], separators=(",", ":"))
+    ns = config.get("negative_sampling", {})
+    signature = "off"
+    if ns.get("enabled"):
+        signature = ns["scope"] + "/" + ns["low_rating_role"]
+        if config["output_preset"] == "topn_softmax":
+            signature += "/" + ns["softmax_candidates"]
+    key = json.dumps([config["dataset"], config["model"], config["output_preset"], signature, metric],
+                     separators=(",", ":"))
     with _locked(root):
         entries = json.loads(index.read_text()) if index.exists() else {}
         if key in entries:

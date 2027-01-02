@@ -1,6 +1,7 @@
 """Measure rating errors on warm rows and global AUC on raw scores."""
 import warnings
 
+from deepcarskit.config._relevance import is_positive
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
@@ -21,7 +22,7 @@ def rating_metrics(dataset, predictions, threshold, *, clipped_info=None):
     Args:
         dataset (Dataset): VALID or TEST rows with cold masks, raw ratings and FIT range.
         predictions (array-like): One raw prediction per row in dataset order.
-        threshold (float): Inclusive minimum rating for the positive class.
+        threshold (float): Rating cutoff. The dataset selects strict or inclusive comparison.
         clipped_info (dict or None): Optional destination for diagnostic clipped VALID
             errors. Defaults to ``None``.
 
@@ -47,7 +48,7 @@ def rating_metrics(dataset, predictions, threshold, *, clipped_info=None):
     else:
         prediction = np.clip(prediction, *dataset.rating_range)
     errors = _errors(prediction, truth)
-    labels = ratings >= np.float64(threshold)
+    labels = is_positive(ratings, dataset.config, cutoff=threshold)
     if np.unique(labels).size < 2:
         warnings.warn("AUC undefined with only one class in the fold", UserWarning, stacklevel=2)
         auc = float("nan")

@@ -1,6 +1,7 @@
 """Measure validation quality and report training signals without adjusting weights."""
 import math
 
+from deepcarskit.config._relevance import is_positive
 import numpy as np
 import torch
 
@@ -45,7 +46,7 @@ class ValidationStats:
         self.batches = []
         if fit.config["ranking"]:
             key = fit.config["RATING_FIELD"]
-            positive = fit.raw[key].to_numpy(dtype=np.float64) >= np.float64(fit.config["threshold"][key])
+            positive = is_positive(fit.raw[key], fit.config)
             ids = fit.inter_feat[fit.iid_field][positive]
             self.popularity = torch.bincount(ids, minlength=fit.item_num).to(fit.config["device"])
 

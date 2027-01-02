@@ -3,7 +3,7 @@ from collections import defaultdict
 
 RUNTIME = frozenset("""
 gpu_id use_gpu device output_dir show_progress save_dataset save_dataloaders save_per_uc_metrics
-save_per_query_metrics save_rating_predictions
+save_per_query_metrics save_rating_predictions protocol_b report_uc_split
 save_per_uc_folder run_dir checkpoint_dir tensorboard_dir dataset_save_path dataloaders_save_path
 threads_per_process loss_decimal_place metric_decimal_place state log_wandb wandb_project
 eval_args.split.num_processes diagnostics.enabled diagnostics.early_peak_epoch diagnostics.min_rel_improvement

@@ -4,13 +4,14 @@ Predict a rating or recommend a ranked list of items for a user in context. For 
 
 - **FM** models pairwise interactions between the user, item and context fields.
 - **DeepFM** shares field embeddings between FM and a neural network.
+- **NeuMF** is a context-free neural matrix factorization baseline (BPR-MF with `mlp_train: false`).
 - **NeuCMF** offers six ways to combine contextual matrix factorization and a multilayer perceptron.
 
 [Quick start](#quick-start) | [Configuration](docs/configuration.md) | [Models](docs/models.md) | [Evaluation](docs/evaluation.md) | [API](docs/api/index.html) | [Migration](docs/MIGRATION.md) | [Changelog](docs/CHANGELOG.md)
 
 ## Installation
 
-DeepCARSKit 3.1.0 supports Python 3.11 through 3.13. For exact reproduction, use Python 3.12.16 and the appropriate runtime lock. Run the Bash commands below from the repository root. The checkout includes data, examples and documentation. The wheel installs the library.
+DeepCARSKit 3.2.0 supports Python 3.11 through 3.13. For exact reproduction, use Python 3.12.16 and the appropriate runtime lock. The CPU and CUDA locks target Python 3.12.16, while Python 3.11 and 3.13 install from [requirements.txt](requirements.txt). Run the Bash commands below from the repository root. The checkout includes data, examples and documentation. The wheel installs the library.
 
 ### Locked installation
 
@@ -30,7 +31,7 @@ python -m pip check
 
 ### Installation on other supported Python versions
 
-In an activated Python 3.11, 3.12 or 3.13 environment, [setup.py](setup.py) reads the direct dependencies from [requirements.txt](requirements.txt). PyTorch 2.6 through 2.10 is supported. CPU functional checks on Python 3.12.16 passed with PyTorch 2.6.0, 2.7.1, 2.8.0, 2.9.1 and 2.10.0. Training results can change between versions. Use a runtime lock above to reproduce the reference results. The NumPy, SciPy and scikit-learn versions depend on the Python version. For optional tuning, use `python -m pip install -e '.[hyperopt]'` to include Hyperopt 0.3.0 or newer.
+In an activated Python 3.11, 3.12 or 3.13 environment, [setup.py](setup.py) reads the direct dependencies from [requirements.txt](requirements.txt). PyTorch 2.6 through 2.10 is supported. On Python 3.12.16, DeepCARSKit 3.2.0 passed CPU functional checks with PyTorch 2.6.0 and 2.10.0. DeepCARSKit 3.1.0 also passed these checks with PyTorch 2.7.1, 2.8.0 and 2.9.1. Training results can change between versions. Use a runtime lock above to reproduce the reference results. The NumPy, SciPy and scikit-learn versions depend on the Python version. For optional tuning, use `python -m pip install -e '.[hyperopt]'` to include Hyperopt 0.3.0 or newer.
 
 ```bash
 python -m pip install -e .
@@ -78,7 +79,16 @@ epochs: 1
 use_gpu: false
 ```
 
-Choose `rating` for rating prediction. Top-N learns from observed ratings only. Ratings at or above the threshold (default 3) are positive. Lower ratings are negative. The default five-fold split holds out interactions within each user and selects epochs on an inner validation set. See [evaluation](docs/evaluation.md) before comparing versions.
+Choose `rating` for rating prediction. By default, Top-N learns from observed ratings, while optional negative sampling adds unobserved items as negatives and, by default, leaves low ratings out (`low_rating_role`). Ratings at or above the threshold (default 3) are positive. Lower ratings are negative. The default five-fold split holds out interactions within each user and selects epochs on an inner validation set. See [evaluation](docs/evaluation.md) before comparing versions.
+
+| `output_preset` | Training target |
+|---|---|
+| `rating` | Predict raw ratings with MSE. |
+| `topn_bce` (default) | Classify observed ratings. Ratings of 3 or higher count as positive by default. Set `negative_sampling: {enabled: true}` for BCE with logits and sampled negatives. |
+| `topn_bpr` | Rank each positive above its sampled negatives. |
+| `topn_softmax` | Select the positive from sampled candidates or the eligible FIT catalog. |
+
+BPR and softmax enable `negative_sampling` automatically. Leave the separate `neg_sampling` setting null.
 
 ## Quick start
 
@@ -96,6 +106,12 @@ Find the TEST metrics in `summary.json` in the [run directory](#outputs). For a 
 | DePaulMovie | [Binary labels](examples/depaulmovie_topn_bce.yaml) | [Raw ratings](examples/depaulmovie_rating.yaml) | [Cutoffs through 50](examples/depaulmovie_topn_k50.yaml) |
 | TripAdvisor | [Binary labels](examples/tripadvisor_topn_bce.yaml) | [Raw ratings](examples/tripadvisor_rating.yaml) | [NeuCMF with biases](examples/tripadvisor_neucmf_rating_bias.yaml) |
 
+To try the other ranking objectives, substitute one of these files after `--config_files` in the first command.
+
+- [DePaulMovie BPR with NeuCMF0w](examples/depaulmovie_topn_bpr.yaml) draws four negatives per positive by default.
+- [TripAdvisor sampled softmax with FM](examples/tripadvisor_topn_softmax.yaml) uses the same training sampler.
+- [DePaulMovie BPR-MF](examples/depaulmovie_neumf_bpr.yaml) uses the NeuMF factorization branch alone and excludes items rated by the user in any context.
+
 ## Outputs
 
 Open `runs_out/<dataset>/<model>/<run_id>/` for `run.log`, the effective configuration and its provenance, `summary.json` and fold directories. A strict improvement on validation updates `best_index.json` and `best/<dataset>/<model>/<metric>/` under the output root.
@@ -108,9 +124,9 @@ The commands above also write `fold_k/test_per_query.csv.gz` for Top-N and `fold
 
 ![NeuCMF architecture](images/NeuCMF.png)
 
-Note: The figure shows the general NeuCMF architecture. MF_c and MLP_c depend on the variant NeuCMF{MF}{MLP} (0 = no context, i = individual context conditions, w = the whole context situation). Variants without context in the MF part (0i, 0w) use only the UI tower; variants without context in the MLP part (i0, w0) feed only MLP_u and MLP_i to the MLP. In i mode, each context condition has its own embedding, and a mean-pooling layer (a parameter-free average over the k condition embeddings) produces MF_c in NeuCMFi0 and NeuCMFii, and MLP_c in NeuCMFii; NeuCMF0i does not pool in the MLP and concatenates the k condition embeddings instead. In w mode, MF_c and MLP_c are a single embedding of the whole context situation, so no pooling is needed. The NeuCMF layer is a linear layer with a global bias, followed by sigmoid (Top-N, topn_bce) or LeakyReLU (rating, default). With use_bias: true (default false), user, item and context bias terms are added before the output activation.
+Note: The figure shows the general NeuCMF architecture. MF_c and MLP_c depend on the variant NeuCMF{MF}{MLP} (0 = no context, i = individual context conditions, w = the whole context situation). Variants without context in the MF part (0i, 0w) use only the UI tower; variants without context in the MLP part (i0, w0) feed only MLP_u and MLP_i to the MLP. In i mode, each context condition has its own embedding, and a mean-pooling layer (a parameter-free average over the k condition embeddings) produces MF_c in NeuCMFi0 and NeuCMFii, and MLP_c in NeuCMFii; NeuCMF0i does not pool in the MLP and concatenates the k condition embeddings instead. The `mlp_context_pooling` setting can override the MLP pooling of NeuCMF0i and NeuCMFii. In w mode, MF_c and MLP_c are a single embedding of the whole context situation, so no pooling is needed. The NeuCMF layer is a linear layer with a global bias, followed by sigmoid for `topn_bce`, identity for `topn_bpr`, `topn_softmax` and `topn_bce` with negative sampling, or LeakyReLU for `rating` by default. With use_bias: true (default false), user, item and context bias terms are added before the output activation.
 
-See the [model guide](docs/models.md) for the inputs and settings of all eight models.
+See the [model guide](docs/models.md) for the inputs and settings of all nine models.
 
 ## API documentation
 

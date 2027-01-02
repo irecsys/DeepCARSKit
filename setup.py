@@ -31,7 +31,7 @@ if on_rtd:
 setup(
     name='deepcarskit',
     license='MIT',
-    version='3.1.0',
+    version='3.2.0',
     description='A Deep Learning Based Context-Aware Recommendation Library',
     long_description=Path(__file__).with_name("README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",

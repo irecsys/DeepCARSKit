@@ -8,7 +8,7 @@
     <title>Running experiments &#8212; DeepCARSKit API</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
-    <script src="_static/documentation_options.js?v=e781a39a"></script>
+    <script src="_static/documentation_options.js?v=3b60e411"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -95,7 +95,7 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>folder</strong> (<em>Path</em>) – Existing run directory.</p></li>
-<li><p><strong>task</strong> (<em>str</em>) – Name of the task, topn_bce or rating.</p></li>
+<li><p><strong>task</strong> (<em>str</em>) – Output preset, one of rating, topn_bce, topn_bpr or topn_softmax.</p></li>
 <li><p><strong>folds</strong> (<em>list</em>) – Fold records in evaluation order.</p></li>
 </ul>
 </dd>
@@ -109,6 +109,8 @@
 <dt class="sig sig-object py" id="deepcarskit.quick_start.outputs.update_best_log">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.outputs.</span></span><span class="sig-name descname"><span class="pre">update_best_log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newlog</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">best_valid_result</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.outputs.update_best_log" title="Link to this definition">¶</a></dt>
 <dd><p>Update the best index under a lock only on strict VALID improvement.</p>
+<p>New keys contain the dataset, model, output preset, sampling signature
+and lowercase metric. Existing three-part keys remain intact.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -216,7 +218,7 @@ Python overrides. Defaults to <code class="docutils literal notranslate"><span c
 <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
 <li><p><strong>external</strong> (<em>bool</em>) – Ignore CLI overrides and persist split indices when True.
 Defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
-<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity with topn_bce or fit_mean with rating and
+<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity for Top-N or fit_mean for rating and
 enable TEST. None trains the model. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
@@ -245,7 +247,7 @@ a loss diverges. Check the returned status before comparing scores.</p>
 <li><p><strong>config_dict</strong> (<em>dict</em>) – Complete experiment overrides, including model, dataset and
 output preset as needed.</p></li>
 <li><p><strong>output_dir</strong> (<em>str</em><em> or </em><em>Path</em>) – Root directory for a new isolated run.</p></li>
-<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity with topn_bce or fit_mean with rating and
+<li><p><strong>reference</strong> (<em>str</em><em> or </em><em>None</em>) – Use popularity for Top-N or fit_mean for rating and
 enable TEST. None trains the model. Defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 </ul>
 </dd>
@@ -320,7 +322,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">'cpu'</
 <dl class="py class">
 <dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.references.</span></span><span class="sig-name descname"><span class="pre">FixedPredictor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor" title="Link to this definition">¶</a></dt>
-<dd><p>Use FIT popularity for topn_bce or the FIT mean rating for rating.</p>
+<dd><p>Use FIT popularity for Top-N or the FIT mean rating for rating.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.quick_start.references.FixedPredictor.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.references.FixedPredictor.__init__" title="Link to this definition">¶</a></dt>
@@ -405,7 +407,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">'cpu'</
 <dl class="py function">
 <dt class="sig sig-object py" id="deepcarskit.quick_start.significance.export_users">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.significance.</span></span><span class="sig-name descname"><span class="pre">export_users</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.significance.export_users" title="Link to this definition">¶</a></dt>
-<dd><p>Aggregate queries within users and then average users within each fold.</p>
+<dd><p>Write per-user averages of Protocol A query columns, independent of reporting.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -414,7 +416,7 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">'cpu'</
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>dict</em> – Protocol B means over folds and F1 from aggregate precision and recall.</p>
+<dd class="field-even"><p><em>None</em> – Writes the paired TEST user table.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -519,7 +521,10 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">'cpu'</
 <dl class="py function">
 <dt class="sig sig-object py" id="deepcarskit.quick_start.utils.aggregate_summary">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">aggregate_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.aggregate_summary" title="Link to this definition">¶</a></dt>
-<dd><p>Reconstruct protocol B exclusively from one run’s fold records.</p>
+<dd><p>Reconstruct capped Protocol B from one run’s legacy fold records.</p>
+<p>The deprecated <code class="docutils literal notranslate"><span class="pre">save_per_uc_metrics</span></code> alias produces these tables.
+For full-truth MAP and NDCG use <code class="docutils literal notranslate"><span class="pre">protocol_b=True</span></code> and the default
+<code class="docutils literal notranslate"><span class="pre">protocol_b_formula='carskit'</span></code> during evaluation instead.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> or </em><em>Path</em>) – Run summary.json containing the expected folds and file
@@ -537,7 +542,7 @@ locations.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="deepcarskit.quick_start.utils.output_metrics_to_carskit">
 <span class="sig-prename descclassname"><span class="pre">deepcarskit.quick_start.utils.</span></span><span class="sig-name descname"><span class="pre">output_metrics_to_carskit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.quick_start.utils.output_metrics_to_carskit" title="Link to this definition">¶</a></dt>
-<dd><p>Log user-weighted ranking results for the current configuration.</p>
+<dd><p>Log capped user-weighted ranking results from legacy fold exports.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

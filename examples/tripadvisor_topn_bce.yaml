@@ -1,9 +1,9 @@
-# DeepCARSKit 3.1.0. Standalone CPU example. Run from the repository root.
+# DeepCARSKit 3.2.0. Standalone CPU example. Run from the repository root.
 # Each comment gives the type, library default and task/model scope.
-# Both = ranking and rating. All = all eight models. Values below override defaults.
+# Both = ranking and rating. All = all nine models. Values below override defaults.
 # Use true or false for booleans. Strings must be nonempty unless null is allowed.
 # model (string, default NeuCMF0w, Both/all)
-# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii
+# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii NeuMF
 # FM uses linear and pairwise terms. DeepFM adds an MLP. NeuCMF suffixes describe MF then MLP
 # context inputs. 0 excludes context, i uses individual conditions, w uses the whole situation.
 model: NeuCMF0w
@@ -12,25 +12,25 @@ model: NeuCMF0w
 # dataset with a matching .inter file.
 dataset: tripadvisor
 # output_preset (string, default topn_bce, Both/all)
-# Choices = topn_bce rating
-# topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and
-# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax has been rejected since 3.0.
+# Choices = topn_bce topn_bpr topn_softmax rating
+# topn_bce defaults to observed BCE with sigmoid. Sampled BCE uses raw logits.
+# topn_bpr and topn_softmax enable sampling. rating defaults to MSE with leakyrelu.
 # ranking (bool, default preset, Both/all)
-# True for topn_bce and false for rating. Omit to follow output_preset.
+# True for all ranking presets and false for rating. Omit to follow output_preset.
 # threshold_to_binary_label (bool, default preset, Both/all)
-# True for topn_bce and false for rating. Omit to use the preset.
+# True for all ranking presets and false for rating. Omit to use the preset.
 # loss (string, default preset, Both/all)
-# Choices = bce mse
-# bce for binary ranking, mse for raw rating. Other pairings fail validation.
+# Choices = bce bce_logits bpr softmax mse
+# BCE uses logits with sampling. BPR and softmax use scores. Rating uses MSE.
 # out_activation (string, default preset, Both/all)
 # Choices = sigmoid leakyrelu relu gelu identity
-# topn_bce requires sigmoid. Rating accepts leakyrelu (default), relu, gelu or identity for a
+# Use identity with sampling, sigmoid for unsampled topn_bce. Rating accepts leakyrelu (default), relu, gelu or identity for a
 # linear output. Tanh and rating sigmoid are rejected.
 output_preset: topn_bce
-# use_bias (bool, default false, Both/NeuCMF)
-# False follows the papers. True adds user, item and context biases before activation. Mode i
-# sums condition biases and w uses one situation bias. The rating intercept starts at the FIT
-# mean when enabled. FM and DeepFM reject true.
+# use_bias (bool, default false, Both/NeuCMF and NeuMF)
+# True adds user and item biases. NeuCMF also sums condition biases in i mode or adds a
+# situation bias in w mode. The rating intercept starts at the FIT mean when enabled.
+# BPR and softmax warn that only item bias affects the loss. FM and DeepFM reject true.
 use_bias: false
 # epochs (integer, default 50, Both/all)
 # Positive upper limit on passes over FIT. Early stopping may finish sooner.
@@ -69,7 +69,7 @@ eval_args:
   group_by: user
   # eval_args.valid_strategy (string, default task dependent, Both/all)
   # Choices = positive_loo rating_loo positive_plus_rating ratio
-  # Omit to select positive_loo for topn_bce or rating_loo for rating. Each user needs at least
+  # Omit to select positive_loo for topn_bce, positive_loo for topn_bpr, positive_loo for topn_softmax or rating_loo for rating. Each user needs at least
   # two outer-training rows. positive_loo draws one random positive across all situations for
   # ranking-focused selection. rating_loo draws one rating of any value for rating prediction
   # and one positive for Top-N. positive_plus_rating draws one positive and, only for rating

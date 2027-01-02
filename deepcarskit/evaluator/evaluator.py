@@ -20,7 +20,7 @@ class Evaluator:
         self.metrics = [name.lower() for name in config["metrics"]]
         self.metric_class = {k: metrics_dict[k](config) for k in self.metrics}
 
-    def _per_query(self, data):
+    def _per_query(self, data, *, formula="recbole"):
         """Compute full-precision ranking metrics at each cutoff before aggregation."""
         results = {}
         top = data.get("rec.topk").detach().cpu().numpy()
@@ -34,6 +34,20 @@ class Evaluator:
                 raise ValueError(f"Unsupported per-UC metric: {name}")
             for k in self.config["topk"]:
                 results[f"{name}@{k}"] = values[:, k - 1].astype(np.float64)
+        if formula == "carskit":
+            # Only truth sets longer than K have different denominators.
+            for k in self.config["topk"]:
+                long = lengths > k
+                if not long.any():
+                    continue
+                selected = hits[long, :k]
+                if "map" in self.metric_class:
+                    precision = selected.cumsum(axis=1) / np.arange(1, k + 1)
+                    results[f"map@{k}"][long] = (precision * selected).cumsum(axis=1)[:, -1] / lengths[long]
+                if "ndcg" in self.metric_class:
+                    discounts = 1. / np.log2(np.arange(2, lengths[long].max() + 2))
+                    dcg = (selected * discounts[:k]).cumsum(axis=1)[:, -1]
+                    results[f"ndcg@{k}"][long] = dcg / discounts.cumsum()[lengths[long] - 1]
         return results
 
     def evaluate(self, dataobject, dataset=None):
@@ -58,7 +72,22 @@ class Evaluator:
             result, self.counts = rating_metrics(dataset, predictions, threshold,
                                                  clipped_info=self.clipped_valid)
             return {name: result[name] for name in self.metrics}
-        result = {k: float(v.mean()) for k, v in self._per_query(dataobject).items()}
+        return self._ranking_means(self._per_query(dataobject))
+
+    def _uc_split(self, struct, history):
+        """Read the selected evaluation once, using the actual stage masks."""
+        old = np.asarray([bool(items) for items in history], dtype=bool)
+        metrics = self._per_query(struct) if old.size else {}
+        result = {}
+        for name, mask in (("old", old), ("new", ~old)):
+            count = int(mask.sum())
+            scores = self._ranking_means({k: v[mask] for k, v in metrics.items()}) if count else {}
+            result[name] = dict(count=count, share=count / len(old) if old.size else 0., metrics=scores)
+        return result
+
+    def _ranking_means(self, metrics):
+        """Average Protocol A columns and derive F1 for the selected population."""
+        result = {k: float(v.mean()) for k, v in metrics.items()}
         if {"precision", "recall"}.issubset(self.metrics):
             for k in self.config["topk"]:
                 p, r = result[f"precision@{k}"], result[f"recall@{k}"]

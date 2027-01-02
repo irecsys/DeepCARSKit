@@ -4,7 +4,7 @@
 
 """Group labeled records by raw user and situation for full-sort evaluation."""
 
-import numpy as np
+from deepcarskit.config._relevance import is_positive
 import pandas as pd
 import torch
 
@@ -59,16 +59,21 @@ class LabledDataSortEvalDataLoader(FullSortEvalDataLoader):
         uid, iid, uc = dataset.uid_field, dataset.iid_field, dataset.ucid_field
         ctx = config["CONTEXT_SITUATION_FIELD"]
         label, rating = config["LABEL_FIELD"], config["RATING_FIELD"]
-        threshold = np.float64(config["threshold"][rating])
-        ratings = raw[rating].to_numpy(dtype=np.float64)
+        positive = is_positive(raw[rating], config)
         queries, self.history, self.positives = [], [], []
+        self.query_rows = queries
+        self.skipped_rows, self.skip_reasons, self.skipped_types = [], [], []
         self.excluded_positives = self.skipped_queries = 0
         for key, indices in raw.groupby(uc, sort=False, observed=False, group_keys=True, dropna=True).indices.items():
-            keep = ratings[indices] >= threshold
+            keep = positive[indices]
             cold = dataset.cold_item[indices]
             self.excluded_positives += int((keep & cold).sum())
+            has_positive = keep.any()
             keep &= ~cold
             if not keep.any():
+                self.skipped_rows.append(int(indices[0]))
+                self.skip_reasons.append("cold_positives_only" if has_positive else "no_positive")
+                self.skipped_types.append("old" if used_ids.get(key) else "new")
                 self.skipped_queries += 1
                 continue
             row = int(indices[0])

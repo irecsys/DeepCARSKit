@@ -1,3 +1,34 @@
+# Migrating from 3.1.0 to 3.2.0
+
+## Update configurations
+
+- Existing rating and observed-only `topn_bce` runs need no sampling settings. To opt in, use `negative_sampling: {enabled: true}` for BCE or select `topn_bpr` or `topn_softmax`. Remove explicit sigmoid and BCE overrides when switching. Keep `neg_sampling: null`. For BPR and softmax, `train_batch_size` counts positives.
+- `topn_softmax` is now available. Choose `negative_sampling.softmax_candidates: sampled` (default) or `full`. With full softmax omit `num_neg`. Only softmax accepts `softmax_candidates`.
+- Keep at least one of `mf_train` and `mlp_train` enabled. As in 3.1, configuration validation rejects two disabled branches before training.
+- NeuMF ignores context in the score. Omit `negative_sampling.scope` or set it to `user`. Keep `mlp_context_pooling: auto`.
+- The default is now `topk: [10, 20, 30, 40, 50]`. Set `topk: [10, 20, 30]` for the previous columns. Selection still defaults to Recall@10.
+- Set `protocol_b: true` for Top-N TEST results. In 3.1, `save_per_query_metrics: true` also produced Protocol B. In 3.2 it controls file export only. Keep both switches if you need both outputs.
+- Set `protocol_b_formula: recbole` to reproduce the 3.1 summary. The new `carskit` default uses the full warm truth length in MAP and ideal DCG, even when it exceeds K.
+- The deprecated `save_per_uc_metrics: true` still produces legacy Top-N tables and enables B. Remove an explicit `protocol_b: false` when using the alias. Rating ignores the alias with a warning.
+- Query and skipped CSVs add `uc_type` (old or new). Select columns by name. To see Protocol A by history group at selected VALID and TEST, set `report_uc_split: true`.
+- New `best_index.json` entries use `[dataset, model, output_preset, ns_signature, lowercase metric]`. The signature is `off` by default, otherwise `scope/low_rating_role` with a final `/sampled` or `/full` for softmax. Existing three-part entries remain readable and unchanged.
+- `threshold.strict` defaults to false. Enable it to require a rating strictly above the cutoff wherever relevance is used.
+- `mlp_context_pooling: auto` retains NeuCMF0i concatenation and NeuCMFii averaging. Only these two models allow `mean` and `concat`. Changing the MLP width requires compatible weights.
+
+## Switching an existing ranking run
+
+Start with the [BPR example](../examples/depaulmovie_topn_bpr.yaml) or [sampled softmax example](../examples/tripadvisor_topn_softmax.yaml). Keep the data, `split_seed`, relevance rule and evaluation cutoffs fixed for paired comparisons. Refit when changing the objective. Sampling replaces probability outputs with raw ranking scores and changes the training rows and number of updates. Existing per-query masking and validation selection still apply.
+
+For custom models, declare within-query additive constants in [ranking_constant_parameters()](models.md#declaring-constant-terms-in-a-new-model) for exact zero loss gradients under BPR and softmax. The inherited mapping is empty.
+
+When parsing sampled runs, read the five additional [curve counters](evaluation.md#training-negatives) by name and the initial counts in `folds[].epoch_0_counts`. If saving checkpoints, resume sampled training from `last.pth`. Use `checkpoint.pth` for the selected model.
+
+## Compare results
+
+With negative sampling off, Protocol A results for existing models and presets are unchanged. We checked the 26 tuned 3.1 configurations across all five folds, with three epochs per fold. The new K = 40 and K = 50 columns are additional. They do not change scores at the previous cutoffs.
+
+For Protocol B, NDCG and MAP can change only for queries with more warm positives than K. Set `protocol_b_formula: recbole` to reproduce the 3.1 numbers.
+
 # Migrating from 3.0.0 to 3.1.0
 
 ## Install in a fresh environment
@@ -19,7 +50,7 @@ Hyperopt 0.3.0 or newer is optional for tuning.
   See [NOTICE](../NOTICE). Use the public DeepCARSKit imports.
 - Call `deepcarskit.utils.get_model` and `get_trainer` with `FM`, `DeepFM`,
   `NeuCMF0i`, `NeuCMF0w`, `NeuCMFi0`, `NeuCMFw0`, `NeuCMFii` or `NeuCMFww`.
-  Other names raise `ValueError`. All supported models use `CARSTrainer`.
+  These were the 3.1 choices. Version 3.2 also accepts `NeuMF`. All supported models use `CARSTrainer`.
 - Restore trusted 3.x checkpoints with `load_data_and_model` as before.
   With the matching configuration, DeepCARSKit detects old dataset and
   loader caches, logs the change and rebuilds them without unpickling the
@@ -56,24 +87,14 @@ old best-log index cannot serve as version 3 results.
 
 ## Update the environment
 
-Use Python 3.9 and RecBole 1.0.1. Torch must satisfy `>=1.13.1,<2.9`.
-To reproduce the 3.0.0 installation, use the CPU or cu117 lock from tag
-`3.0.0` with Python 3.9.20 and pip 25.3. Those locks pin Torch 1.13.1.
-The range above describes release 3.0.0.
-
-### Trained comparisons
-
-The historical 3.9.20 fingerprints include pandas 1.4.4. PyTorch 2.8 CPU
-uses v5-base and the approved 1.13.1 builds use v4.
-
-A-066 limits trained comparisons to approved fingerprints. The historical
-v3 checks use absolute tolerance 1e-6 and relative tolerance zero. A different Torch
-random stream can change dropout and training. Other environments skip those
-trained comparisons and retain the functional and invariant checks.
+Release 3.0.0 used Python 3.9 and a separate RecBole 1.0.1 installation.
+For historical comparisons its CPU and cu117 locks pinned PyTorch 1.13.1.
+For current installations follow the [installation guide](../README.md#installation).
+Changing the PyTorch random stream can affect dropout and training results.
 
 ## Select one task
 
-Remove conflicting legacy values of `ranking`, `loss`, `out_activation` and
+The two presets below describe 3.0. For current choices see [training objectives](configuration.md#choosing-a-training-objective). Remove conflicting legacy values of `ranking`, `loss`, `out_activation` and
 `threshold_to_binary_label`. Choose one preset. An explicit override must
 agree with the preset.
 
@@ -82,18 +103,17 @@ agree with the preset.
 | `topn_bce` (default) | Binary label from an observed rating at or above the threshold | `bce` | `sigmoid` |
 | `rating` | Raw observed rating | `mse` | `leakyrelu` (default), `relu`, `gelu` or `identity` |
 
-For example, use the following settings for linear rating output.
+For a linear rating output, use the following settings.
 
 ```yaml
 output_preset: rating
 out_activation: identity
 ```
 
-Keep `neg_sampling: null`, labeled evaluation and pretraining disabled. Use one
-of the eight supported models with two-way RS or CV. Three-way RS, LS,
+Keep `neg_sampling: null`, use labeled evaluation and disable pretraining. Use two-way RS or CV. Three-way RS, LS,
 benchmark files, ranking MSE and bounded rating activations are unsupported.
-Version 3.0 rejects softmax. Set the rating threshold for validation sampling,
-ranking labels and AUC. Unobserved items do not supply negative training labels.
+Set the rating threshold for validation sampling, ranking labels and AUC.
+The original BCE preset used observed labels only.
 
 ## Translate configuration names
 
@@ -180,7 +200,7 @@ the `diagnostics` mapping. A one-epoch budget commonly triggers an epoch-limit
 warning.
 
 Use the output root's `best_index.json` for selection history. Load only trusted
-local fold caches. Checkpoints map to CPU by default. For Protocol B, use the config switch `save_per_uc_metrics: true`.
+local fold caches. Checkpoints map to CPU by default. For Protocol B in 3.2, set `protocol_b: true`. The deprecated alias `save_per_uc_metrics: true` also writes legacy files.
 The root script was removed. Ranking runs write the scores to `run.log` and
 `summary.json`. For saved per-UC files, see [offline aggregation](evaluation.md#offline-aggregation).
 Missing or empty folds fail
@@ -189,7 +209,7 @@ ranking or `save_rating_predictions` for rating.
 
 ## Reproduce an experiment
 
-Start with one of the [six examples](../examples/). Keep the same split seed,
+Start with one of the [nine examples](../examples/). Keep the same split seed,
 task and validation strategy across candidates. Set `evaluate_test: false`
 while selecting on VALID. After choosing the configuration, enable TEST and
 the matching paired export. Preserve raw identifiers when joining by fold,

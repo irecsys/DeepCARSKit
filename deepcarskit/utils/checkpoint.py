@@ -45,6 +45,9 @@ def save_checkpoint(path, trainer, epoch):
                                recbole=recbole.__version__, deepcarskit=deepcarskit.__version__))
     for key in ("config", "options", "optimizer", "best_valid_score", "best_valid_result"):
         state[key] = _numbers(state[key])
+    if hasattr(trainer, "_sampling_resume"):
+        state["sampling_resume"] = _numbers(trainer._sampling_resume)
+        state["best_epoch"] = trainer.best_epoch
     torch.save(state, path)
 
 
@@ -71,4 +74,6 @@ def load_checkpoint(path, *, map_location):
         raise ValueError(f"Invalid v3 checkpoint: {path}")
     for key in ("config", "options", "optimizer", "best_valid_score", "best_valid_result"):
         obj[key] = _numbers(obj[key], decode=True)
+    if "sampling_resume" in obj:
+        obj["sampling_resume"] = _numbers(obj["sampling_resume"], decode=True)
     return obj

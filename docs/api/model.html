@@ -8,7 +8,7 @@
     <title>Models and layers &#8212; DeepCARSKit API</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
-    <script src="_static/documentation_options.js?v=e781a39a"></script>
+    <script src="_static/documentation_options.js?v=3b60e411"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -64,8 +64,8 @@
 <dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.context_recommender.</span></span><span class="sig-name descname"><span class="pre">ContextRecommender</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender" title="Link to this definition">¶</a></dt>
 <dd><p>Connect RecBole interactions to FIT vocabularies and explicit task targets.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -90,6 +90,19 @@ Shared settings include <code class="docutils literal notranslate"><span class="
 task.</p></li>
 <li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – Dataset supplying the field schema and FIT vocabulary.</p></li>
 </ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.context_recommender.ContextRecommender.ranking_constant_parameters">
+<span class="sig-name descname"><span class="pre">ranking_constant_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.context_recommender.ContextRecommender.ranking_constant_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Declare within-query constants to cancel during BPR and softmax training.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><em>dict[str, torch.Tensor]</em> – Model-relative parameter names mapped to
+differentiable replacements for candidate scoring. The default leaves
+all parameters intact. Use a zero multiplier for a shared offset.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -249,8 +262,8 @@ example.</p></li>
 <dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.fms.deepfm.</span></span><span class="sig-name descname"><span class="pre">DeepFM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM" title="Link to this definition">¶</a></dt>
 <dd><p>Share field embeddings between the factorization machine and an MLP.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -274,6 +287,12 @@ task.</p></li>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.ranking_constant_parameters">
+<span class="sig-name descname"><span class="pre">ranking_constant_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.ranking_constant_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Cancel the deep intercept as well as the shared FM offsets.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.forward" title="Link to this definition">¶</a></dt>
 <dd><p>Score each user-item pair with the supplied context and selected activation.</p>
@@ -290,14 +309,14 @@ task.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.fms.deepfm.DeepFM.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.deepfm.DeepFM.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -334,8 +353,8 @@ ranking or raw ratings for regression.</p>
 <dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.fms.fm.</span></span><span class="sig-name descname"><span class="pre">FM</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM" title="Link to this definition">¶</a></dt>
 <dd><p>Combine first-order weights and pairwise interactions over individual fields.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -374,14 +393,14 @@ task.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.fms.fm.FM.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.fms.fm.FM.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -547,7 +566,7 @@ through when False. Defaults to <code class="docutils literal notranslate"><span
 </section>
 <section id="module-deepcarskit.model.neucf">
 <span id="deepcarskit-model-neucf"></span><h2>deepcarskit.model.neucf<a class="headerlink" href="#module-deepcarskit.model.neucf" title="Link to this heading">¶</a></h2>
-<p>Implement six combinations of MF and MLP context fusion.</p>
+<p>Implement six NeuCMF variants and context-free NeuMF.</p>
 </section>
 <section id="module-deepcarskit.model.neucf.neucmf0i">
 <span id="deepcarskit-model-neucf-neucmf0i"></span><h2>deepcarskit.model.neucf.neucmf0i<a class="headerlink" href="#module-deepcarskit.model.neucf.neucmf0i" title="Link to this heading">¶</a></h2>
@@ -558,14 +577,14 @@ through when False. Defaults to <code class="docutils literal notranslate"><span
 </section>
 <section id="id4">
 <h3>Notes<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
-<p>Concatenate the atomic condition vectors in the MLP only.</p>
+<p>Use atomic conditions in the MLP only, with concatenation by default.</p>
 </section>
 <dl class="py class">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmf0i.</span></span><span class="sig-name descname"><span class="pre">NeuCMF0i</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i" title="Link to this definition">¶</a></dt>
-<dd><p>Concatenate the atomic condition vectors in the MLP only.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<dd><p>Use atomic conditions in the MLP only, with concatenation by default.</p>
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -621,14 +640,14 @@ batch) in dataset order.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0i.NeuCMF0i.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0i.NeuCMF0i.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -676,8 +695,8 @@ ranking or raw ratings for regression.</p>
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmf0w.</span></span><span class="sig-name descname"><span class="pre">NeuCMF0w</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w" title="Link to this definition">¶</a></dt>
 <dd><p>Append one situation embedding to the MLP inputs only.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -732,14 +751,14 @@ task.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmf0w.NeuCMF0w.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmf0w.NeuCMF0w.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -787,8 +806,8 @@ ranking or raw ratings for regression.</p>
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfi0.</span></span><span class="sig-name descname"><span class="pre">NeuCMFi0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0" title="Link to this definition">¶</a></dt>
 <dd><p>Apply mean-pooled condition embeddings to the MF tower only.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -844,14 +863,14 @@ batch) in dataset order.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfi0.NeuCMFi0.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfi0.NeuCMFi0.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -893,14 +912,14 @@ ranking or raw ratings for regression.</p>
 </section>
 <section id="id10">
 <h3>Notes<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
-<p>Use mean-pooled condition embeddings in both the MF and MLP towers.</p>
+<p>Mean-pool the MF conditions and default to mean pooling in the MLP.</p>
 </section>
 <dl class="py class">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfii.</span></span><span class="sig-name descname"><span class="pre">NeuCMFii</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii" title="Link to this definition">¶</a></dt>
-<dd><p>Use mean-pooled condition embeddings in both the MF and MLP towers.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<dd><p>Mean-pool the MF conditions and default to mean pooling in the MLP.</p>
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -956,14 +975,14 @@ batch) in dataset order.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfii.NeuCMFii.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfii.NeuCMFii.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1011,8 +1030,8 @@ ranking or raw ratings for regression.</p>
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfw0.</span></span><span class="sig-name descname"><span class="pre">NeuCMFw0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0" title="Link to this definition">¶</a></dt>
 <dd><p>Use a whole-situation embedding in the MF tower only.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -1067,14 +1086,14 @@ task.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfw0.NeuCMFw0.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1122,8 +1141,8 @@ ranking or raw ratings for regression.</p>
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neucmfww.</span></span><span class="sig-name descname"><span class="pre">NeuCMFww</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww" title="Link to this definition">¶</a></dt>
 <dd><p>Represent the whole situation separately in the MF and MLP towers.</p>
-<p>The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-preset fits raw ratings with MSE and a configurable output activation.
+<p>By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+ranking losses use raw scores. Rating fits raw values with MSE.
 Shared settings include <code class="docutils literal notranslate"><span class="pre">model</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">USER_ID_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">ITEM_ID_FIELD</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CONTEXT_SITUATION_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">LABEL_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">RATING_FIELD</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding_size</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ranking</span></code>, <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">out_activation</span></code> resolved from <code class="docutils literal notranslate"><span class="pre">output_preset</span></code>.</p>
@@ -1178,14 +1197,14 @@ task.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="deepcarskit.model.neucf.neucmfww.NeuCMFww.calculate_loss">
 <span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neucmfww.NeuCMFww.calculate_loss" title="Link to this definition">¶</a></dt>
-<dd><p>Evaluate the configured pointwise loss with the task-specific target.</p>
+<dd><p>Evaluate the configured training objective on rows or candidate groups.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded examples including binary labels for
 ranking or raw ratings for regression.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean BCE or MSE for the batch.</p>
+<dd class="field-even"><p><em>torch.Tensor</em> – Scalar mean loss over rows, valid pairs or candidate groups.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1215,6 +1234,89 @@ ranking or raw ratings for regression.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+</section>
+<section id="module-deepcarskit.model.neucf.neumf">
+<span id="deepcarskit-model-neucf-neumf"></span><h2>deepcarskit.model.neucf.neumf<a class="headerlink" href="#module-deepcarskit.model.neucf.neumf" title="Link to this heading">¶</a></h2>
+<p>Neural matrix factorization using only user and item identifiers.</p>
+<section id="id15">
+<h3>References<a class="headerlink" href="#id15" title="Link to this heading">¶</a></h3>
+<p>He et al. (2017). Neural Collaborative Filtering. WWW 2017.</p>
+</section>
+<section id="id16">
+<h3>Notes<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h3>
+<p>Use the same evaluation queries and history masks as the contextual models.</p>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neumf.NeuMF">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">deepcarskit.model.neucf.neumf.</span></span><span class="sig-name descname"><span class="pre">NeuMF</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neumf.NeuMF" title="Link to this definition">¶</a></dt>
+<dd><p>Combine a generalized matrix factorization tower and an MLP with a linear head.</p>
+<p>Each FIT record supplies a user and item. Context remains available to the
+evaluator for grouping and history masking. Sampling always uses user scope.</p>
+<section id="id17">
+<h3>References<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h3>
+<p>He et al. (2017). Neural Collaborative Filtering. WWW 2017.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neumf.NeuMF.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neumf.NeuMF.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Build the enabled branches and optional user and item biases.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="config.html#deepcarskit.config.configurator.CARSConfig" title="deepcarskit.config.configurator.CARSConfig"><em>CARSConfig</em></a>) – Resolved model, training and output settings.</p></li>
+<li><p><strong>dataset</strong> (<a class="reference internal" href="data.html#deepcarskit.data.dataset.dataset.Dataset" title="deepcarskit.data.dataset.dataset.Dataset"><em>Dataset</em></a>) – FIT partition providing vocabulary sizes.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neumf.NeuMF.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">item</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neumf.NeuMF.forward" title="Link to this definition">¶</a></dt>
+<dd><p>Combine enabled branches and apply the preset activation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user</strong> (<em>torch.Tensor</em>) – Encoded user IDs.</p></li>
+<li><p><strong>item</strong> (<em>torch.Tensor</em>) – Encoded item IDs.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – One score per input record.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neumf.NeuMF.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neumf.NeuMF.predict" title="Link to this definition">¶</a></dt>
+<dd><p>Score records independently of the context fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Encoded records with user and item IDs.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – Activated scores in input order.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="deepcarskit.model.neucf.neumf.NeuMF.calculate_loss">
+<span class="sig-name descname"><span class="pre">calculate_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#deepcarskit.model.neucf.neumf.NeuMF.calculate_loss" title="Link to this definition">¶</a></dt>
+<dd><p>Evaluate the configured ranking or regression objective.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>interaction</strong> (<em>Interaction</em>) – Labeled observations or candidate groups.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>torch.Tensor</em> – The scalar mean loss.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 </dd></dl>
 
 </section>

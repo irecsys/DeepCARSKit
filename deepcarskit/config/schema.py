@@ -1,4 +1,75 @@
-"""Define accepted configuration keys, defaults and validation rules."""
+"""Define accepted configuration keys, defaults and validation rules.
+
+Supply nested names as YAML mappings or as dotted command-line options.
+For example, ``--threshold.strict=true`` excludes ratings equal to the
+cutoff. See :class:`deepcarskit.config.configurator.CARSConfig` for how
+the task and model determine defaults.
+
+Local data and labels
+~~~~~~~~~~~~~~~~~~~~~
+
+``field_separator``, ``seq_separator``, ``dataset``, ``USER_ID_FIELD``,
+``ITEM_ID_FIELD``, ``RATING_FIELD``, ``CONTEXT_SITUATION_FIELD``,
+``USER_CONTEXT_FIELD``, ``LABEL_FIELD``, ``load_col``, ``threshold``,
+``threshold.rating``, ``threshold.strict``, ``negative_sampling``,
+``negative_sampling.enabled``, ``negative_sampling.num_neg``,
+``negative_sampling.scope``, ``negative_sampling.low_rating_role``,
+``negative_sampling.softmax_candidates``, ``neg_sampling``.
+
+Devices, caching and reproducibility
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``gpu_id``, ``use_gpu``, ``show_progress``, ``save_dataset``,
+``save_dataloaders``, ``seed``, ``split_seed``, ``threads_per_process``.
+
+Model and optimization
+~~~~~~~~~~~~~~~~~~~~~~
+
+``model``, ``epochs``, ``train_batch_size``, ``eval_batch_size``, ``learner``,
+``learning_rate``, ``weight_decay``, ``stopping_step``, ``clip_grad_norm``.
+
+Architecture
+~~~~~~~~~~~~
+
+``mf_embedding_size``, ``mlp_context_pooling``, ``mlp_embedding_size``,
+``mlp_hidden_size``, ``dropout_prob``, ``use_bias``, ``mf_train``,
+``mlp_train``, ``embedding_size``.
+
+Outer partitions and inner validation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``eval_args``, ``eval_args.split``, ``eval_args.split.CV``,
+``eval_args.split.num_processes``, ``eval_args.split.RS``,
+``eval_args.group_by``, ``eval_args.valid_strategy``, ``eval_args.valid_ratio``,
+``eval_args.mode``, ``eval_args.order``, ``output_preset``, ``ranking``,
+``threshold_to_binary_label``, ``loss``, ``out_activation``,
+``ranking_valid_metric``, ``ranking_metrics``, ``topk``, ``err_valid_metric``,
+``err_metrics``.
+
+Training diagnostics
+~~~~~~~~~~~~~~~~~~~~
+
+``diagnostics``, ``diagnostics.enabled``, ``diagnostics.early_peak_epoch``,
+``diagnostics.min_rel_improvement``, ``diagnostics.loss_tail_frac``,
+``diagnostics.loss_tail_drop``, ``diagnostics.collapse_std``.
+
+Output and reporting
+~~~~~~~~~~~~~~~~~~~~
+
+``metric_decimal_place``, ``output_dir``, ``evaluate_test``, ``protocol_b``,
+``protocol_b_formula``, ``report_uc_split``, ``save_per_query_metrics``,
+``save_rating_predictions``, and the deprecated alias ``save_per_uc_metrics``.
+
+Additional recognized options
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``eval_step``, ``encoding``, ``data_path``, ``TIME_FIELD``, ``reproducibility``,
+``shuffle``, ``unload_col``, ``seq_len``, ``additional_feat_suffix``,
+``normalize_field``, ``normalize_all``, ``val_interval``, ``rm_dup_inter``,
+``filter_inter_by_user_or_item``, ``user_inter_num_interval``,
+``item_inter_num_interval``, ``alias_of_user_id``, ``alias_of_item_id``,
+``benchmark_filename``, ``use_pretrain``, ``double_tower``, ``checkpoint_dir``.
+"""
 import codecs
 import math
 import re
@@ -11,26 +82,31 @@ class ConfigError(ValueError):
 
 # A standalone options file inherits these CARS values after RecBole loads
 # the model and quick-start files. A shipped YAML setting always wins.
-VALID_DEFAULTS = {"topn_bce": "positive_loo", "rating": "rating_loo"}
+VALID_DEFAULTS = {"topn_bce": "positive_loo", "topn_bpr": "positive_loo",
+                  "topn_softmax": "positive_loo", "rating": "rating_loo"}
 DEFAULTS = {
     "model": "NeuCMF0w", "dataset": "depaulmovie", "encoding": "utf-8",
     "field_separator": ",", "seq_separator": " ", "load_col": None,
     "USER_CONTEXT_FIELD": "uc_id", "CONTEXT_SITUATION_FIELD": "contexts",
-    "threshold": {"rating": 3}, "neg_sampling": None, "seed": 2022, "split_seed": 2022,
+    "threshold": {"rating": 3, "strict": False}, "neg_sampling": None, "seed": 2022, "split_seed": 2022,
+    "negative_sampling": {"enabled": False, "num_neg": 4, "scope": "uc",
+                          "low_rating_role": "exclude", "softmax_candidates": "sampled"},
     "diagnostics": {"enabled": True, "early_peak_epoch": 5, "min_rel_improvement": .01, "loss_tail_frac": .1,
                     "loss_tail_drop": .05, "collapse_std": 1e-6},
     "epochs": 50, "train_batch_size": 500, "eval_batch_size": 409600,
     "learning_rate": 0.01, "threads_per_process": None, "shuffle": True,
     "eval_step": 1, "show_progress": False, "use_pretrain": False, "use_bias": False,
     "mf_train": True, "mlp_train": True, "double_tower": False,
+    "mlp_context_pooling": "auto",
     "embedding_size": 64, "mlp_embedding_size": 64, "mf_embedding_size": 64,
     "mlp_hidden_size": [128, 64, 32], "dropout_prob": 0.1,
     "eval_args": {"split": {"CV": 5, "num_processes": 1}, "order": "RO",
                   "group_by": "user", "mode": "labeled",
                   "valid_ratio": 0.1},
-    "output_preset": "topn_bce", "topk": [10, 20, 30],
+    "output_preset": "topn_bce", "topk": [10, 20, 30, 40, 50],
     "ranking_metrics": ["Precision", "Recall", "NDCG", "MRR", "MAP"],
     "ranking_valid_metric": "Recall@10", "err_metrics": ["MAE", "RMSE", "AUC"],
+    "protocol_b": False, "protocol_b_formula": "carskit", "report_uc_split": False,
     "save_per_query_metrics": False, "save_rating_predictions": False,
     "err_valid_metric": "MAE", "evaluate_test": True, "save_per_uc_metrics": False,
     "output_dir": "./runs_out", "metric_decimal_place": 4,
@@ -121,6 +197,7 @@ def validate_keys(options):
         if key in ALIASES:
             raise ConfigError(f"Unsupported key {key}, use {ALIASES[key]} instead")
     check_names(options, INPUT_KEYS)
+    check_names(options.get("negative_sampling", {}), set(DEFAULTS["negative_sampling"]), "negative_sampling.")
     check_names(options.get("diagnostics", {}), set(DEFAULTS["diagnostics"]), "diagnostics.")
     args = options.get("eval_args", {})
     check_names(args, {"split", "group_by", "mode", "order", "valid_strategy", "valid_ratio"}, "eval_args.")
@@ -210,9 +287,24 @@ def validate_values(c):
     for key in ("use_gpu", "show_progress", "save_dataset", "save_dataloaders", "save_per_uc_metrics",
                 "reproducibility", "mf_train", "mlp_train", "shuffle", "use_pretrain", "normalize_all",
                 "filter_inter_by_user_or_item", "double_tower", "use_bias", "evaluate_test",
-                "save_per_query_metrics", "save_rating_predictions"):
+                "save_per_query_metrics", "save_rating_predictions", "protocol_b", "report_uc_split"):
         if key in c and not (key == "normalize_all" and c[key] is None):
             _require(key, type(c[key]) is bool, "a boolean")
+    ns = c["negative_sampling"]
+    _require("negative_sampling.enabled", type(ns["enabled"]) is bool, "a boolean")
+    _require("negative_sampling.num_neg", _positive(ns["num_neg"]), "an integer >= 1")
+    _require("negative_sampling.scope", ns["scope"] in ("uc", "user"), "uc or user")
+    _require("negative_sampling.low_rating_role", ns["low_rating_role"] in ("exclude", "negative"),
+             "exclude or negative")
+    _require("negative_sampling.softmax_candidates", ns["softmax_candidates"] in ("sampled", "full"),
+             "sampled or full")
+    _require("protocol_b_formula", c["protocol_b_formula"] in ("carskit", "recbole"), "carskit or recbole")
+    if c["protocol_b"] and not c["ranking"]:
+        raise ConfigError("protocol_b requires a Top-N preset")
+    _require("mlp_context_pooling", c["mlp_context_pooling"] in ("auto", "mean", "concat"),
+             "auto, mean or concat")
+    if c["mlp_context_pooling"] != "auto" and c["model"] not in ("NeuCMF0i", "NeuCMFii"):
+        raise ConfigError("mlp_context_pooling overrides require NeuCMF0i or NeuCMFii")
     if not c["mf_train"] and not c["mlp_train"]:
         raise ConfigError("Enable at least one of mf_train and mlp_train")
     for key in ("epochs", "train_batch_size", "eval_batch_size", "embedding_size",
@@ -286,10 +378,13 @@ def validate_values(c):
                          "a field mapping with valid values")
     if c["load_col"] and c["unload_col"] and c["load_col"].keys() & c["unload_col"].keys():
         raise ConfigError("Conflicting load_col and unload_col for the same source")
-    _require("threshold", isinstance(c["threshold"], dict)
-             and c["RATING_FIELD"] in c["threshold"] and all(map(_finite, c["threshold"].values())),
-             "a finite threshold keyed by the rating field")
-    check_names(c["threshold"], {c["RATING_FIELD"], "rating"}, "threshold.")
+    threshold = c["threshold"]
+    _require("threshold", isinstance(threshold, dict) and c["RATING_FIELD"] != "strict"
+             and c["RATING_FIELD"] in threshold
+             and all(_finite(value) for key, value in threshold.items() if key != "strict"),
+             "a finite threshold keyed by the rating field (strict is reserved)")
+    check_names(threshold, {c["RATING_FIELD"], "rating", "strict"}, "threshold.")
+    _require("threshold.strict", type(threshold["strict"]) is bool, "a boolean")
     args = c["eval_args"]
     _require("group_by", args["group_by"] in ("user", "cold_user", "none", None),
              "user, cold_user or none")

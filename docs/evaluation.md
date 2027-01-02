@@ -4,7 +4,10 @@
 
 | `output_preset` | Target | `loss` | `out_activation` | Default VALID selection |
 |---|---|---|---|---|
-| `topn_bce` | Observed rating at least the threshold gives 1, otherwise 0 | `bce` | `sigmoid` | Maximize Recall@10 |
+| `topn_bce` | Observed positive rating gives 1, otherwise 0 | `bce` | `sigmoid` | Maximize Recall@10 |
+| `topn_bce` with sampling | Positive and negative training rows | `bce_logits` | `identity` | Maximize Recall@10 |
+| `topn_bpr` | Positive vs each eligible negative | `bpr` | `identity` | Maximize Recall@10 |
+| `topn_softmax` | Positive among sampled or full candidates | `softmax` | `identity` | Maximize Recall@10 |
 | `rating` | Raw observed rating | `mse` | `leakyrelu` by default, also `relu`, `gelu` or `identity` | Minimize MAE |
 
 The preset supplies the loss, activation, `ranking` and `threshold_to_binary_label`. Both flags are true for ranking and false for rating. Conflicting explicit choices raise a configuration error. The threshold defaults to 3 inclusive. A linear rating model can use this override.
@@ -15,13 +18,40 @@ out_activation: identity
 use_bias: true
 ```
 
-All six NeuCMF models accept `use_bias`. Set it to false for the original formulation or true to add user, item and context biases before activation. FM and DeepFM already have first-order terms and reject the extra switch when true.
+All six NeuCMF models accept `use_bias`. Set it to false for the original formulation or true to add user, item and context biases before activation. NeuMF adds just user and item biases. FM and DeepFM already have first-order terms and reject the extra switch when true.
 
-Top-N learns only from observed ratings. A rating at or above the threshold is positive, and a lower observed rating is negative. There is no negative sampling. Unobserved items can still be candidates at evaluation. DeepCARSKit has rejected `topn_softmax` since 3.0. See [configuration](configuration.md) for supported options.
+With `threshold.strict: false` (default), positives satisfy rating >= cutoff. Set it to true for rating > cutoff. This rule also controls positive VALID draws, truth sets, popularity, diagnostics and rating AUC. Rating regression fits raw values and rejects sampling. The default `topn_bce` labels every observed rating, including zeros for low ratings.
+
+### Training negatives
+
+Set `negative_sampling.enabled` to true for sampled BCE. BPR and softmax require it and enable it when omitted. Keep RecBole's `neg_sampling` null. Sampling changes training only. VALID and TEST still use the same warm catalog, query grouping and history masks. Popularity diagnostics count original FIT positives. See [configuration](configuration.md) for all options.
+
+For each positive in original FIT order, draw up to `num_neg` (default 4) distinct items uniformly from ascending FIT IDs excluding PAD, UNK and all items rated under the same key. The default key uses the user and raw user-context ID (`uc`). Set `scope: user` to exclude items rated in any context for that user. NeuMF always uses user scope. A private NumPy generator uses `default_rng(SeedSequence([seed, epoch]))` with zero-based epochs before shuffling. Empty pools consume no draw.
+
+- By default low ratings exclude items from random draws. With `low_rating_role: negative`, BCE includes each low row once, after positive groups. NeuMF discards any low user-item row that also has a positive in FIT.
+- BPR and sampled softmax append distinct same-key low items in ID order outside the random budget when this option is on. Positives win conflicts across contexts under user scope. BPR averages negative log-sigmoid score differences over valid pairs. Softmax averages positive cross-entropy over groups, with padding masked and no sampling correction.
+- With `softmax_candidates: full` the denominator includes the target and all eligible FIT items. Low items remain eligible under `negative` unless also positive under the key. No draws occur. Forward chunks contain at most `eval_batch_size` pairs. Explicit `num_neg` is ignored with a warning. Pools above 500 items also trigger a warning.
+- If the pool is short, use all available items. BCE retains positives with zero negatives. BPR and softmax skip groups without a negative.
+
+Unobserved items can be relevant. In a five-fold check with four draws per positive under UC scope, **2,823 of 55,372 draws (5.10%)** on DePaulMovie matched held-out positives in the same UC. On TripAdvisor the count was 42 of 160,396. These overlaps were checked after sampling. Never use held-out ratings to filter training examples.
+
+For a trained model with sampling enabled, `summary.json` adds `loss`, `negative_sampling` (effective settings and `seed_formula`), `warnings` and `folds[].epoch_0_counts`. The first training epoch is epoch 0 for the generator and row 1 in `curve.csv`. Each active warning appears once per run, including the [bias warning](models.md#neumf-and-ranking-losses).
+
+| Sampling column | Count for this epoch |
+|---|---|
+| `n_pos` | FIT positive rows before skips |
+| `n_random_neg` | Random draws retained across all positives |
+| `n_observed_neg` | Retained low rows for BCE or low items included per positive group for BPR and softmax |
+| `n_short` | Positives with fewer random draws than requested, before adding low items |
+| `n_skipped` | Positive groups left with no negative, always zero for BCE |
+
+Full softmax has zero random draws and shortfalls. The full catalog is enumerated after applying the training mask. With sampling and checkpoint saving enabled, `fold_k/last.pth` holds the final training state before restoring the VALID winner. Use `CARSTrainer.resume_checkpoint` with the same fold and settings to resume. The loader regenerates negatives from the epoch number. Cached loaders contain no sampled rows.
 
 ## Evaluation
 
 ### Protocol A
+
+The default `topk` is `[10, 20, 30, 40, 50]`. Include your selection cutoff when overriding it. The default VALID metric stays Recall@10 and ranking diagnostics stay at 10. Model-specific `mlp_context_pooling` defaults to `auto`. Only NeuCMF0i and NeuCMFii accept `mean` or `concat`, as described in [models](models.md).
 
 Within each fold, the default ranking protocol gives every eligible user-context query equal weight. Average the fold scores with equal weights. Rating MAE and RMSE average errors over warm records within each fold before combining the folds. Report the available candidate counts and the number of queries with fewer than K candidates at each cutoff. Missing positions are misses and K stays fixed.
 
@@ -30,15 +60,20 @@ Within each fold, the default ranking protocol gives every eligible user-context
 3. Build FIT and VALID from each outer training partition using the same sampler for RS and CV. Learn encoding, fill values and normalization only on FIT. Unknown conditions or situations use a fixed zero vector. The raw query identity is preserved.
 4. Use VALID for early stopping, tuning and the best archive. Restore the selected weights and evaluate TEST once per fold. Read `folds[].coverage` in `summary.json`, `coverage.csv` or `run.log` for counts and coverage. Both seeds are recorded in the summary and log.
 5. For ranking, use FIT items. Exclude cold positives and mask same-UC FIT history plus VALID history at TEST. Skip queries with no warm positive. A tie favors the lower internal item ID. Precision keeps K even with fewer candidates. F1 uses unrounded precision and recall.
-6. VALID and TEST compute MAE and RMSE only for users and items seen in FIT. Clip only out-of-range TEST predictions to the FIT rating range. Coverage includes total, warm, user-only cold, item-only cold and both cold. AUC uses all records and unclipped scores with labels at or above the threshold. A single class yields a warning and NaN (`null` in JSON).
+6. VALID and TEST compute MAE and RMSE only for users and items seen in FIT. Clip only out-of-range TEST predictions to the FIT rating range. Coverage includes total, warm, user-only cold, item-only cold and both cold. AUC uses all records and unclipped scores with the configured relevance rule. A single class yields a warning and NaN (`null` in JSON).
+
+### History groups
+
+Set `report_uc_split: true` (default false) to add `uc_split` to each fold and the overall summary for Top-N. At the selected VALID epoch, an old user-context query has at least one item in its FIT mask. At TEST the mask also includes VALID. All other queries are new. The encoded unknown token plays no role.
+
+For each stage (`VALID` and, if enabled, `TEST`), `old` and `new` contain the evaluated query `count`, its `share` and Protocol A `metrics`. Counts pool across folds. Each group metric averages the nonempty folds equally with `math.fsum`. The summary gives their number as `folds`. A group with no observations has an empty metrics map. Overall VALID still selects the epoch. Protocol B stays unsplit. Rating logs and ignores this option.
 
 ### Summation and reproducibility
 
 For cross-fold means and the user and fold means in protocol B, DeepCARSKit
 uses `math.fsum` for correctly rounded float64 summation, then divides once
 by the number of values. It preserves row order within a group, sorts group
-keys and combines folds in configured order. The per-query formulas and
-the weight assigned to each user or fold stay the same.
+keys and combines folds in configured order. The formula choice for Protocol B leaves these weights unchanged.
 
 For each floating-point field, the fill value uses the same summation in
 FIT row order over non-missing float64 values. An all-missing field gets
@@ -82,7 +117,7 @@ Top-N maximizes VALID Recall@10 by default. Rating minimizes raw warm VALID MAE.
 
 An evaluation resets patience only on strict improvement. A tie keeps the earlier epoch. With positive settings, patience is `stopping_step` consecutive checks, or `stopping_step * eval_step` epochs after the best check. By default training runs for up to 50 epochs and checks every epoch with patience 10. A nonpositive `eval_step` evaluates only at the last epoch. A nonpositive `stopping_step` disables early stopping. Even with `saved=False`, the trainer retains the best weights in memory and restores them before the single TEST evaluation for each fold.
 
-Read `fold_k/curve.csv` for the one-based epoch, summed training loss, VALID selection score, whether it set a new best, and seconds for that epoch. Unscheduled evaluations have empty scores. Rating curves include the corresponding clipped VALID error for comparison. In `summary.json`, each fold records zero-based `best_epoch` and `stop_epoch`, `best_valid_score`, `updates_per_epoch`, `early_stopped` and `hit_epoch_limit`. Checkpoint epoch fields also start at zero. The console and summary count all folds reaching the limit without early stopping, even when an earlier epoch won.
+Read `fold_k/curve.csv` for the one-based `epoch`, summed batch losses (`train_loss`), VALID selection score (`valid_score`), improvement flag (`is_best`) and elapsed time (`wall_seconds`). Unscheduled evaluations have empty scores. Rating curves include `clipped_valid_score` for comparison. In `summary.json`, each fold records zero-based `best_epoch` and `stop_epoch`, `best_valid_score`, `updates_per_epoch`, `early_stopped` and `hit_epoch_limit`. Checkpoint epoch fields also start at zero. The console and summary count all folds reaching the limit without early stopping, even when an earlier epoch won.
 
 ## Training diagnostics
 
@@ -116,6 +151,8 @@ Every invocation creates `<output_dir>/<dataset>/<model>/<run_id>/`. The default
 | `summary.json` | Per-fold scores and epochs, aggregate metrics, coverage and diagnostics |
 | `coverage.csv` | Coverage and skip counts when TEST is evaluated, or validation coverage from the experiment API |
 | `fold_k/` and `tensorboard/` | Fold log, training curve, optional checkpoint and event files |
+
+The index key is `[dataset, model, output_preset, ns_signature, lowercase metric]`. The sampling signature is `"off"` when disabled and `scope/low_rating_role` when enabled. Softmax adds `/sampled` or `/full`. Existing three-element keys remain in place. The best directory path is unchanged.
 
 Strictly better VALID scores update `best_index.json` at the output root and `best/<dataset>/<model>/<metric>/` with `best.json`, `config.yaml` and `run.log`. These files describe a selection made on VALID. Keep the original run directories for TEST details. Use a separate output root when the split or evaluation population changes.
 
@@ -153,9 +190,10 @@ Each gzip CSV starts with a definition line. Read with `skiprows=1`,
 
 * `save_per_query_metrics` writes `fold_k/test_per_query.csv.gz` (warm truth count,
   available candidates and unrounded Protocol A metrics at each K),
-  `fold_k/test_skipped.csv.gz` (reason) and `test_per_user.csv.gz` (Protocol B).
-  F1 uses the harmonic mean of aggregate precision and recall. The older per-UC
-  export is independent. If both are enabled, the summary uses round-trip values.
+  `fold_k/test_skipped.csv.gz` (reason) and `test_per_user.csv.gz` (per-user
+  means of the Protocol A columns). F1 uses aggregate precision and recall.
+  Exporting these files does not turn on Protocol B. The evaluated and skipped
+  tables always include `uc_type` (old or new), even with group reporting off.
 * `save_rating_predictions` writes `fold_k/test_predictions.csv.gz` with true, raw
   and FIT-clipped ratings plus warm-only errors. `fold_k/test_per_uc_errors.csv.gz`
   gives warm count, MAE and RMSE per UC. Blank errors mean no warm observation.
@@ -164,8 +202,8 @@ Each gzip CSV starts with a definition line. Read with `skiprows=1`,
 |---|---|
 | Common run fields | `dataset`, `model`, `task`, `run_id`, `split_seed`, `seed`, `fold`, `user_id` |
 | UC fields | `contexts`, `uc_id` and one column per raw context dimension |
-| Per query | Common and UC fields, `truth_size`, `candidates`, one `metric@k` per configured metric and cutoff |
-| Skipped | Common and UC fields, `skip_reason` (`no_positive` or `cold_positives_only`) |
+| Per query | Common and UC fields, `uc_type`, `truth_size`, `candidates`, one `metric@k` per configured metric and cutoff |
+| Skipped | Common and UC fields, `uc_type`, `skip_reason` (`no_positive` or `cold_positives_only`) |
 | Per user | Common fields, per-user means of `metric@k` within a fold |
 | Predictions | Common and UC fields, `item_id`, `rating`, `raw_prediction`, `reported_prediction`, `absolute_error`, `squared_error`, `warm` (1 or 0) |
 | Per-UC errors | Common and UC fields, `n`, `mae`, `rmse` |
@@ -178,23 +216,37 @@ preset. These predictors skip training and use the same evaluation and exports.
 
 ## Protocol B
 
-Set `save_per_uc_metrics: true` for the optional ranking conversion. It weights eligible contexts within each user, then users, then folds, matching CARSKit's `ucu` aggregation. Missing or empty folds fail. Only the current run's per-UC tables are read. Results appear in `run.log` and in the `protocol_b` field of `summary.json`.
+Set `protocol_b: true` (default false) to add `protocol_b` to `summary.json` and a line to `run.log`. Top-N computes B from the same TEST hits as A, in memory. No export is required. Average eligible queries within each user, then users within a fold, then folds, giving equal weight at each step. Derive F1 from the final precision and recall. This follows CARSKit's `ucu` aggregation. Candidate sets and masks follow Protocol A.
 
-Alignment with CARSKit is limited to the aggregation choices K1, K14 and K16. This layer leaves the input scores, candidate rules and formulas unchanged. The table lists both remaining differences and shared definitions.
+For a query with L warm positives, AP@K sums precision at each hit through K and divides by a denominator D. NDCG@K divides discounted gain through K by ideal gain over D positions, each worth `1/log2(rank+1)`.
+
+* `protocol_b_formula: carskit` (default) uses D = L for B.
+* `protocol_b_formula: recbole` reproduces 3.1 B with D = min(K, L). Protocol A always uses this capped definition.
+
+Only MAP and NDCG can change, and only for queries with L > K. With `evaluate_test: false`, the summary explains the omission in `protocol_b_skipped`. Rating rejects `protocol_b: true`.
+
+The deprecated `save_per_uc_metrics: true` logs one warning and enables both B and legacy fold tables for Top-N. An explicit `protocol_b: false` conflicts with that request. Rating accepts the old flag and logs the warning without producing B.
 
 ### Offline aggregation
 
-For an existing Top-N run saved with `save_per_uc_metrics: true`, keep the per-fold CSVs alongside the run summary. Pass its path to the library. The fold list and paths are validated before aggregation.
+Use `protocol_b: true` for new runs. To read an older export, keep its per-fold CSVs alongside `summary.json`. The example creates a small export with the deprecated `save_per_uc_metrics` alias, then validates and aggregates the fold data. It requests the capped formula so the in-memory and offline definitions agree.
 
 ```python
 from pathlib import Path
-from deepcarskit.quick_start.utils import aggregate_summary, aggregate_one_csv
+from deepcarskit.quick_start import run
+from deepcarskit.quick_start.utils import aggregate_summary
 
-summary = Path("runs_out/depaulmovie/NeuCMF0w/RUN_ID/summary.json")
-scores = aggregate_summary(summary)
+if __name__ == "__main__":
+    result = run(config_dict=dict(
+        model="FM", dataset="depaulmovie", output_preset="topn_bce",
+        epochs=1, use_gpu=False, seed=2022, threads_per_process=1,
+        save_per_uc_metrics=True, protocol_b_formula="recbole",
+    ), saved=False)
+    scores = aggregate_summary(Path(result["run_dir"]) / "summary.json")
+    print(scores)
 ```
 
-Replace `RUN_ID` and the model and dataset names with the recorded values. For one fold, `aggregate_one_csv(path)` accepts a `Path` to the per-UC CSV. This older export uses `uid`, `ucid` and metric columns. The compressed paired exports use a different schema.
+For one fold, `deepcarskit.quick_start.utils.aggregate_one_csv(path)` accepts a `Path` to the per-UC CSV. The legacy `fold_k/<dataset>_<model>_fold<k>.csv` export uses `uid`, `ucid` and metric columns. The compressed paired exports use a different schema. Legacy tables contain capped Protocol A values, so this offline calculation cannot recover the full-truth formula for long queries.
 
 ### Comparison with CARSKit
 
@@ -204,14 +256,14 @@ Replace `RUN_ID` and the model and dataset names with the recorded values. For o
 | K2 | Skip empty truth or no candidate after filtering | Skip empty warm truth, no score filter |
 | K3 | Items in training | FIT items only, VALID excluded |
 | K4 | Mask training in the same context | FIT and VALID at TEST |
-| K5 | Strictly above threshold, example -1 | At least the threshold, default 3 |
+| K5 | Strictly above threshold, example -1 | At least 3 by default, strict comparison optional |
 | K6 | Discard scores at or below threshold | No score cutoff |
 | K7 | Last duplicate wins | Mean before splitting |
 | K8 | na is a condition with separate statistics | NA is a category distinct from padding |
 | K9 | Precision divides by K | Same |
 | K10 | Recall divides by truth size | Same for the retained truth |
-| K11 | Ideal DCG uses the full truth | Ideal length capped at K |
-| K12 | AP divides by full truth size | Denominator capped at K |
+| K11 | Ideal DCG uses the full truth | Full for B by default, capped for A or recbole B |
+| K12 | AP divides by full truth size | Full for B by default, capped for A or recbole B |
 | K13 | Reciprocal first-hit rank | Same |
 | K14 | Empty users omitted from the mean | Only users with eligible UCs count |
 | K15 | Split across records | User-stratified by default |

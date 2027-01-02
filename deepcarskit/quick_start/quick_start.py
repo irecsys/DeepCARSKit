@@ -26,9 +26,9 @@ from deepcarskit.data import create_dataset, data_preparation, save_split_datalo
 from deepcarskit.utils.utils import get_model, get_trainer
 from deepcarskit.utils import init_seed
 from .outputs import write_trial, write_coverage, atomic_json, create_run, log_to, plain, update_best_log
-from .significance import export_users, export_rows
+from .significance import _aggregate_uc_split, _protocol_b, _protocol_b_fold, export_users, export_rows
 from .references import FixedPredictor, evaluate_reference
-from .utils import _mean, output_metrics_to_carskit, parse_fold_list
+from .utils import _mean, parse_fold_list
 
 
 THREAD_ENV = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
@@ -123,17 +123,27 @@ def eval_folds(args_tuple):
                 score, metrics, epoch = trainer.fit(
                     train, valid, saved=saved, show_progress=config["show_progress"])
             logger.info(f"Fold {fold} selected epoch={epoch} by VALID {config['valid_metric']}={score}")
-            trainer._epoch_structs.clear()
             record = {"fold": fold, "score": score, "metrics": metrics, "best_epoch": epoch,
                       "best_valid_score": score, "stop_epoch": trainer.current_epoch,
                       "early_stopped": trainer.early_stopped, "hit_epoch_limit": trainer.hit_epoch_limit,
                       "updates_per_epoch": trainer.updates_per_epoch}
+            if config["negative_sampling"]["enabled"] and not config.reference:
+                record["epoch_0_counts"] = trainer.epoch_zero_counts
+            if config["ranking"] and config["report_uc_split"]:
+                selected = trainer._epoch_structs.get(0 if config.reference else epoch)
+                record["uc_split"] = {"VALID": trainer.evaluator._uc_split(selected, valid.history)}
+            trainer._epoch_structs.clear()
             if test is not None:
                 result = trainer.evaluate(test, epoch=epoch, show_progress=config["show_progress"])
                 if config["ranking"] and config["save_per_uc_metrics"] and len(test):
                     trainer.save_best_per_uc(epoch)
                 if config["save_per_query_metrics" if config["ranking"] else "save_rating_predictions"]:
                     export_rows(config, trainer.evaluator, getattr(trainer, "test_struct", None), test)
+                if "uc_split" in record:
+                    record["uc_split"]["TEST"] = trainer.evaluator._uc_split(
+                        getattr(trainer, "test_struct", None), test.history)
+                if config["protocol_b"]:
+                    record["_b"] = _protocol_b_fold(trainer.evaluator, getattr(trainer, "test_struct", None))
                 coverage = test.dataset.coverage
                 if config["ranking"]:
                     for prefix, loader in (("valid_", valid), ("", test)):
@@ -170,6 +180,20 @@ def eval_folds(args_tuple):
             trainer.tensorboard.close()
 
 
+def _sampling_warnings(config, train):
+    """Return one message per active warning across all FIT pools."""
+    warnings = []
+    if config["use_bias"] and config["loss"] in ("bpr", "softmax"):
+        warnings.append("Within a query only the item bias affects the loss")
+    if config["negative_sampling"]["softmax_candidates"] == "full":
+        if "num_neg" in config.external_config_dict.get("negative_sampling", {}):
+            warnings.append("negative_sampling.num_neg is ignored for full softmax")
+        loaders = train if isinstance(train, list) else [train]
+        if any(len(loader.sampler.pool) > 500 for loader in loaders):
+            warnings.append("Full softmax scores a FIT pool of more than 500 items")
+    return warnings
+
+
 def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved=True, *,
         external=False, reference=None):
     """Execute all configured folds and record the aggregate validation score.
@@ -187,7 +211,7 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
             ``True``.
         external (bool): Ignore CLI overrides and persist split indices when True.
             Defaults to ``False``.
-        reference (str or None): Use popularity with topn_bce or fit_mean with rating and
+        reference (str or None): Use popularity for Top-N or fit_mean for rating and
             enable TEST. None trains the model. Defaults to ``None``.
 
     Returns:
@@ -216,6 +240,10 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
     folder = create_run(config)
     log = folder / "run.log"
     with log_to(log, console=True) as logger:
+        if config["report_uc_split"] and not config["ranking"]:
+            logger.info("report_uc_split is ignored for rating")
+        if config["save_per_uc_metrics"]:
+            logger.warning("save_per_uc_metrics is deprecated. Use protocol_b for Top-N summary metrics.")
         sources = provenance(config)
         atomic_json(folder / "config_provenance.json", sources)
         for key, row in sorted(sources.items()):
@@ -232,6 +260,11 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
         logger.info(dataset)
         parts = data_preparation(config, dataset, include_test=config["evaluate_test"])
         train, valid = parts[:2]
+        sampled = config["negative_sampling"]["enabled"] and not reference
+        if sampled:
+            warnings = _sampling_warnings(config, train)
+            for message in warnings:
+                logger.warning(message)
         test = parts[2] if config["evaluate_test"] else ([None] * len(train) if isinstance(train, list) else None)
         if isinstance(train, list):
             jobs = [(t, v, config, saved, k, h) for k, (t, v, h) in enumerate(zip(train, valid, test), 1)]
@@ -239,12 +272,16 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
         else:
             folds = [eval_folds((train, valid, config, saved, 0, test))]
         diagnostics = [row for fold in folds if (row := fold.pop("_diagnostics")) is not None]
+        b_folds = [row.pop("_b") for row in folds if "_b" in row]
         limit = sum(fold["hit_epoch_limit"] for fold in folds)
         summary = {"seed": config["seed"], "split_seed": config["split_seed"],
                    "dataset": config["dataset"], "model": reference or config["model"],
                    "expected_folds": parse_fold_list(config), "folds_hitting_epoch_limit": limit,
                    "ranking": config["ranking"], "folds": folds, "run_dir": str(folder),
                    "valid_score_bigger": config["valid_metric_bigger"]}
+        if sampled:
+            summary.update(loss=config["loss"], warnings=warnings, negative_sampling=dict(
+                config["negative_sampling"], seed_formula="SeedSequence([seed, epoch])"))
         if any(fold.get("status") == "DIVERGED" for fold in folds):
             logger.error("Run DIVERGED. Folds hitting epoch limit: %s/%s", limit, len(folds))
             summary.update(status="DIVERGED", failed=True,
@@ -258,21 +295,25 @@ def run(model=None, dataset=None, config_file_list=None, config_dict=None, saved
         logger.info(f"Data: {config['dataset']}, best valid by {config['model']}: {metrics}")
         logger.info("Folds hitting epoch limit: %s/%s", limit, len(folds))
         summary.update(best_valid_score=score, best_valid_result=metrics)
+        if "uc_split" in folds[0]:
+            summary["uc_split"] = _aggregate_uc_split(folds)
         if config["evaluate_test"]:
             test_result = {k: _mean(f["test_result"][k] for f in folds)
                            for k in folds[0]["test_result"]}
             logger.info(f"TEST protocol A: {test_result}")
             write_coverage(folder, config["output_preset"], folds)
             summary["test_result"] = test_result
-            atomic_json(folder / "summary.json", plain(summary))
-            protocol_b = output_metrics_to_carskit(config, logger)
             if config["ranking"] and config["save_per_query_metrics"]:
-                protocol_b = export_users(folder, folds)
-                logger.info("TEST protocol B from unrounded queries: %s", protocol_b)
-            if protocol_b is not None:
-                summary["protocol_b"] = protocol_b
-        elif external:
-            write_coverage(folder, config["output_preset"], folds)
+                export_users(folder, folds)
+            if config["protocol_b"]:
+                summary["protocol_b"] = _protocol_b(b_folds, config["topk"])
+                display = {k: round(x, config["metric_decimal_place"]) for k, x in summary["protocol_b"].items()}
+                logger.info("TEST protocol B (CARSKit) formula=%s: %s", config["protocol_b_formula"], display)
+        else:
+            if config["protocol_b"]:
+                summary["protocol_b_skipped"] = "evaluate_test is false"
+            if external:
+                write_coverage(folder, config["output_preset"], folds)
         summary["diagnostics"] = report(config["diagnostics"], diagnostics, len(folds), logger)
         atomic_json(folder / "summary.json", plain(summary))
         if reference:
@@ -294,7 +335,7 @@ def run_experiment(config_dict, output_dir, *, reference=None):
         config_dict (dict): Complete experiment overrides, including model, dataset and
             output preset as needed.
         output_dir (str or Path): Root directory for a new isolated run.
-        reference (str or None): Use popularity with topn_bce or fit_mean with rating and
+        reference (str or None): Use popularity for Top-N or fit_mean for rating and
             enable TEST. None trains the model. Defaults to ``None``.
 
     Returns:

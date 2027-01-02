@@ -15,11 +15,13 @@ import os
 import torch
 
 
-CARS_MODELS = ("FM", "DeepFM", "NeuCMF0i", "NeuCMF0w", "NeuCMFi0", "NeuCMFw0", "NeuCMFii", "NeuCMFww")
+CARS_MODELS = ("FM", "DeepFM", "NeuCMF0i", "NeuCMF0w", "NeuCMFi0", "NeuCMFw0", "NeuCMFii", "NeuCMFww", "NeuMF")
 
 
 OUTPUT_PRESETS = {
     "rating": dict(ranking=False, loss="mse", out_activation="leakyrelu", threshold_to_binary_label=False),
+    "topn_bpr": dict(ranking=True, loss="bpr", out_activation="identity", threshold_to_binary_label=True),
+    "topn_softmax": dict(ranking=True, loss="softmax", out_activation="identity", threshold_to_binary_label=True),
     "topn_bce": dict(ranking=True, loss="bce", out_activation="sigmoid", threshold_to_binary_label=True),
 }
 
@@ -37,11 +39,14 @@ def resolve_output(c):
         ValueError: The preset is unsupported or an explicit setting conflicts with it.
     """
     preset = c["output_preset"]
-    if preset == "topn_softmax" or c.get("loss") == "softmax":
-        raise ValueError("output_preset=topn_softmax and loss=softmax are planned for v3.1")
     if not isinstance(preset, str) or preset not in OUTPUT_PRESETS:
-        raise ValueError(f"output_preset={preset!r}, allowed values: rating, topn_bce")
+        raise ValueError(f"output_preset={preset!r}, allowed values: rating, topn_bce, topn_bpr, topn_softmax")
     defaults = OUTPUT_PRESETS[preset]
+    if c.get("negative_sampling", {}).get("enabled"):
+        if preset == "rating":
+            raise ValueError("negative_sampling.enabled is incompatible with rating")
+        if preset == "topn_bce":
+            defaults = dict(defaults, loss="bce_logits", out_activation="identity")
     problems = []
     for key, default in defaults.items():
         actual = c.setdefault(key, default)
@@ -60,12 +65,27 @@ class CARSConfig(Config):
 
     The layers in ascending priority are RecBole defaults, CARS defaults,
     YAML files, Python settings and command-line overrides.
+
+    Choose ``output_preset`` first. Use ``rating`` for MSE on raw ratings
+    or ``topn_bce`` for observed binary labels. Enabling
+    ``negative_sampling.enabled`` switches BCE to logits. ``topn_bpr``
+    and ``topn_softmax`` enable sampling automatically. All sampled tasks
+    use identity scores. NeuMF requires ``negative_sampling.scope`` to
+    be ``user``. See :mod:`deepcarskit.config.schema` for the key index.
+
+    Set ``threshold.strict`` to exclude ties at the relevance cutoff.
+    On Top-N tasks, ``protocol_b`` computes user-weighted TEST metrics.
+    Use ``protocol_b_formula`` set to ``recbole`` for the capped 3.1
+    formula or keep ``carskit`` for full truth. ``report_uc_split``
+    groups Protocol A by history. ``save_per_query_metrics`` controls
+    paired exports. The deprecated ``save_per_uc_metrics`` alias also
+    writes legacy tables and enables Protocol B for ranking.
     """
     def __init__(self, model=None, dataset=None, config_file_list=None, config_dict=None, *, read_cli=True):
         """Resolve peer definitions before RecBole constructs the effective configuration.
 
         Args:
-            model (str or type or None): One of the eight CARS model names or classes, or
+            model (str or type or None): One of the nine CARS model names or classes, or
                 None to use configuration layers. Defaults to ``None``.
             dataset (str or None): Local dataset name or None to resolve it from the
                 configuration. Defaults to ``None``.
@@ -133,6 +153,11 @@ class CARSConfig(Config):
             if isinstance(data, dict) and text.startswith("# DeepCARSKit effective configuration"):
                 # Derived values are readable in an archive but not independent inputs.
                 data.pop("device", None)
+                # The effective file also records inactive defaults.
+                if data["output_preset"] != "topn_softmax":
+                    ns = data.get("negative_sampling", {})
+                    if ns.get("softmax_candidates") == "sampled":
+                        ns.pop("softmax_candidates")
                 prefix = "ranking" if data["ranking"] else "err"
                 for key in ("metrics", "valid_metric"):
                     if data.pop(key) != data[prefix + "_" + key]:
@@ -210,7 +235,7 @@ class CARSConfig(Config):
             raise ValueError("evaluation mode must be labeled")
 
         if c["use_bias"] and self.model in ("FM", "DeepFM"):
-            raise ConfigError("use_bias is only available for NeuCMF. FM and DeepFM include first-order terms.")
+            raise ConfigError("use_bias is only available for NeuCMF and NeuMF. FM and DeepFM include first-order terms.")
         if c.get("use_pretrain"):
             raise ValueError("use_pretrain is unsupported")
 
@@ -240,6 +265,26 @@ class CARSConfig(Config):
             raise ConfigError("dataset must be a nonempty string")
         return final_model, final_model_class, final_dataset
 
+    def _sampling_defaults(self, config):
+        """Distinguish explicit settings from defaults before resolving the loss."""
+        ns = config["negative_sampling"] = dict(config["negative_sampling"])
+        given = self.external_config_dict.get("negative_sampling", {})
+        preset = config["output_preset"]
+        if preset != "topn_softmax" and "softmax_candidates" in given:
+            raise ConfigError("negative_sampling.softmax_candidates requires topn_softmax")
+        if preset in ("topn_softmax", "topn_bpr"):
+            if "enabled" in given and given["enabled"] is not True:
+                raise ConfigError(f"negative_sampling.enabled must be true for {preset}")
+            if "enabled" not in given:
+                ns["enabled"] = True
+                self.layers.append(("output_preset", {"negative_sampling": {"enabled": True}}))
+        if config["model"] == "NeuMF":
+            if "scope" in given and given["scope"] != "user":
+                raise ConfigError("NeuMF requires negative_sampling.scope=user")
+            if "scope" not in given:
+                ns["scope"] = "user"
+                self.layers.append(("model", {"negative_sampling": {"scope": "user"}}))
+
     def _get_final_config_dict(self):
         """Recursively combine defaults and overrides and finalize the output preset."""
         validate_keys(self.external_config_dict)
@@ -249,6 +294,7 @@ class CARSConfig(Config):
         defaults = merge(self.internal_config_dict, DEFAULTS)
         final_config_dict = merge(defaults, self.external_config_dict)
         try:
+            self._sampling_defaults(final_config_dict)
             resolve_output(final_config_dict)
         except ValueError as exc:
             raise ConfigError(str(exc)) from exc
@@ -260,6 +306,12 @@ class CARSConfig(Config):
             inherited["eval_args"] = {"valid_strategy": strategy}
         self.layers.append(("output_preset", inherited))
         if final_config_dict['ranking']:
+            if final_config_dict["save_per_uc_metrics"] is True:
+                if self.external_config_dict.get("protocol_b") is False:
+                    raise ConfigError("save_per_uc_metrics=true conflicts with protocol_b=false")
+                if "protocol_b" not in self.external_config_dict:
+                    final_config_dict["protocol_b"] = True
+                    self.layers.append(("save_per_uc_metrics", {"protocol_b": True}))
             final_config_dict['metrics'] = final_config_dict['ranking_metrics']
             final_config_dict['valid_metric'] = final_config_dict['ranking_valid_metric']
         else:

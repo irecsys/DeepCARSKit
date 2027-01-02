@@ -176,6 +176,9 @@ def get_dataloader(config, phase):
 
     model_type = config['MODEL_TYPE']
     if phase == 'train':
+        if config["negative_sampling"]["enabled"]:
+            from .dataloader._sampled import _SampledLoader
+            return _SampledLoader
         if model_type != ModelType.KNOWLEDGE:
             return TrainDataLoader
         else:

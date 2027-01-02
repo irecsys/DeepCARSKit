@@ -132,6 +132,8 @@ class CARSTrainer(Trainer):
         if not self.config["ranking"]:
             row["clipped_valid_score"] = (self.evaluator.clipped_valid.get(self.valid_metric)
                                           if score is not None else None)
+        if self.config["negative_sampling"]["enabled"]:
+            row.update(self.sampling_counts)
         path = Path(self.checkpoint_dir) / "curve.csv"
         with path.open("w" if epoch == 0 else "a", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(row))
@@ -159,6 +161,25 @@ class CARSTrainer(Trainer):
         self.start_epoch = obj["epoch"] + 1
         self.best_valid_score = obj["best_valid_score"]
         self.best_valid_result = obj["best_valid_result"]
+
+        if "sampling_resume" in obj:
+            self._resume = obj["sampling_resume"]
+            torch.set_rng_state(self._resume["torch_rng"].cpu())
+            if self.gpu_available and "cuda_rng" in self._resume:
+                torch.cuda.set_rng_state(self._resume["cuda_rng"].cpu(), self.device)
+
+    def _sampling_state(self, first, evaluations, selected, best_state):
+        """Keep selection and shuffle/dropout state, never sampled training rows."""
+        state = dict(first=first, evaluations=evaluations, selected=selected,
+                     best_epoch=self.best_epoch, best_state=best_state, cur_step=self.cur_step,
+                     counts=self.epoch_zero_counts, losses=dict(self.train_loss_dict),
+                     torch_rng=torch.get_rng_state())
+        if self.gpu_available:
+            state["cuda_rng"] = torch.cuda.get_rng_state(self.device)
+        struct = self._epoch_structs.get(self.best_epoch)
+        if self.config["report_uc_split"] and struct is not None:
+            state["valid_topk"] = struct.get("rec.topk")
+        return state
 
     def _build_empty_eval_result(self):
         """Construct a metric mapping for a loader with no eligible queries."""
@@ -291,15 +312,18 @@ class CARSTrainer(Trainer):
         # make sure struct has necessary keys
         struct = self.eval_collector.get_data_struct()
 
-        if self.config['save_per_uc_metrics']:
+        stage = getattr(eval_data.dataset, "stage", None)
+        split = self.config["ranking"] and self.config["report_uc_split"]
+        if self.config["save_per_uc_metrics"] or (split and stage == "VALID"):
             if epoch is not None:
                 self._epoch_structs[epoch] = struct
             else:
                 self._epoch_structs[-1] = struct
                 self.logger.warning("evaluate called without epoch, saving struct to -1 key")
 
-        if (getattr(eval_data.dataset, "stage", None) == "TEST"
-                and self.config["save_per_query_metrics" if self.config["ranking"] else "save_rating_predictions"]):
+        collect = (self.config["save_per_query_metrics"] or self.config["protocol_b"] or split
+                   if self.config["ranking"] else self.config["save_rating_predictions"])
+        if stage == "TEST" and collect:
             self.test_struct = struct
         result = self.evaluator.evaluate(struct, dataset=eval_data.dataset)
         result = {k.lower(): v for k, v in result.items()}
@@ -356,10 +380,22 @@ class CARSTrainer(Trainer):
         """
         self.best_epoch = best_epoch = best_state = None
         self.early_stopped = self.hit_epoch_limit = False
-        self.updates_per_epoch = len(train_data)
+        sampled = self.config["negative_sampling"]["enabled"]
+        self.updates_per_epoch = 0 if sampled else len(train_data)
         options = self.config["diagnostics"]
         first, evaluations, stopped, selected = None, 0, False, {}
         self.train_loss_dict.clear()
+        if sampled and hasattr(self, "_resume"):
+            state = self._resume
+            self.epoch_zero_counts = state["counts"]
+            first, evaluations, selected = state["first"], state["evaluations"], state["selected"]
+            self.best_epoch = best_epoch = state["best_epoch"]
+            self.cur_step = state["cur_step"]
+            best_state = state["best_state"]
+            self.train_loss_dict.update(state["losses"])
+            if "valid_topk" in state:
+                self._epoch_structs[best_epoch] = {"rec.topk": state["valid_topk"]}
+            del self._resume
         # FIT's interaction tensor is shuffled in place by the training loader.
         # Its raw frame has a fixed order, so count positives before iteration.
         stats = (ValidationStats(train_data.dataset) if valid_data is not None and options["enabled"]
@@ -369,6 +405,12 @@ class CARSTrainer(Trainer):
             self.current_epoch = epoch
             start = perf_counter()
             try:
+                if sampled:
+                    train_data.set_epoch(epoch)
+                    self.updates_per_epoch = len(train_data)
+                    self.sampling_counts = train_data.counts
+                    if epoch == 0:
+                        self.epoch_zero_counts = self.sampling_counts.copy()
                 loss = self._train_epoch(train_data, epoch, show_progress=show_progress)
                 loss = sum(loss) if isinstance(loss, tuple) else loss
                 if loss is not None and not math.isfinite(loss):
@@ -411,6 +453,8 @@ class CARSTrainer(Trainer):
                 self.best_valid_score, self.best_valid_result = score, result
                 best_state = copy.deepcopy(self.model.state_dict())
                 if saved:
+                    if sampled:
+                        self._sampling_resume = self._sampling_state(first, evaluations, selected, best_state)
                     self._save_checkpoint(epoch)
             else:
                 self.cur_step += 1
@@ -422,6 +466,10 @@ class CARSTrainer(Trainer):
                 break
         self.early_stopped = stopped
         self.hit_epoch_limit = not stopped and self.current_epoch + 1 == self.epochs
+        if sampled and saved and self.start_epoch < self.epochs:
+            # Save the live optimizer and weights before restoring the VALID winner.
+            self._sampling_resume = self._sampling_state(first, evaluations, selected, best_state)
+            save_checkpoint(Path(self.checkpoint_dir) / "last.pth", self, self.current_epoch)
         if best_state is not None:
             self.model.load_state_dict(best_state)
             if options["enabled"]:

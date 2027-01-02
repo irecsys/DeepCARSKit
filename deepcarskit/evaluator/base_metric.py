@@ -111,7 +111,7 @@ class TopkMetric(AbstractMetric):
             numpy.ndarray: Scores at consecutive ranks.
 
         Raises:
-            NotImplementedError: The subclass has not implemented its metric.
+            NotImplementedError: The subclass must supply its own metric implementation.
         """
         raise NotImplementedError('Method [metric_info] of top-k metric should be implemented.')
 
@@ -181,6 +181,6 @@ class LossMetric(AbstractMetric):
             float: Aggregate score for all supplied records.
 
         Raises:
-            NotImplementedError: The subclass has not implemented its metric.
+            NotImplementedError: The subclass must supply its own metric implementation.
         """
         raise NotImplementedError('Method [metric_info] of loss-based metric should be implemented.')

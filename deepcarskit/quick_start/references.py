@@ -6,7 +6,7 @@ from deepcarskit.trainer.diagnostics import ValidationStats
 
 
 class FixedPredictor(torch.nn.Module):
-    """Use FIT popularity for topn_bce or the FIT mean rating for rating."""
+    """Use FIT popularity for Top-N or the FIT mean rating for rating."""
     def __init__(self, fit):
         """Compute fixed values from ranking, RATING_FIELD and the configured threshold.
 

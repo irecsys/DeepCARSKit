@@ -56,7 +56,7 @@ backup/
 
 # Local experiments, working notes and papers
 /runs
-/.codex_*/
+/.*_tasks/
 papers/
 *.pdf
 

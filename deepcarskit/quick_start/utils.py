@@ -100,7 +100,11 @@ def aggregate_folds(csv_files: List[Path], user_col='uid', context_col='ucid') -
 
 
 def aggregate_summary(path):
-    """Reconstruct protocol B exclusively from one run's fold records.
+    """Reconstruct capped Protocol B from one run's legacy fold records.
+
+    The deprecated ``save_per_uc_metrics`` alias produces these tables.
+    For full-truth MAP and NDCG use ``protocol_b=True`` and the default
+    ``protocol_b_formula='carskit'`` during evaluation instead.
 
     Args:
         path (str or Path): Run summary.json containing the expected folds and file
@@ -138,7 +142,7 @@ def aggregate_summary(path):
 
 
 def output_metrics_to_carskit(config, logger):
-    """Log user-weighted ranking results for the current configuration.
+    """Log capped user-weighted ranking results from legacy fold exports.
 
     Args:
         config (CARSConfig): Resolved settings for the current dataset, model and task.

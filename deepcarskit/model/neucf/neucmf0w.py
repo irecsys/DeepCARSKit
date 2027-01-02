@@ -17,17 +17,17 @@ import torch
 import torch.nn as nn
 from torch.nn.init import normal_
 
-from deepcarskit.model.context_recommender import ContextRecommender
+from deepcarskit.model.neucf._base import _NeuralRecommender
 from deepcarskit.model.layers import ContextEmbedding
 from deepcarskit._vendor.recbole.model.layers import MLPLayers
 from deepcarskit._vendor.recbole.utils import InputType, EvaluatorType
 
 
-class NeuCMF0w(ContextRecommender):
+class NeuCMF0w(_NeuralRecommender):
     """Append one situation embedding to the MLP inputs only.
 
-    The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-    preset fits raw ratings with MSE and a configurable output activation.
+    By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+    ranking losses use raw scores. Rating fits raw values with MSE.
     Shared settings include ``model``, ``device``, ``USER_ID_FIELD``, ``ITEM_ID_FIELD``,
     ``CONTEXT_SITUATION_FIELD``, ``LABEL_FIELD``, ``RATING_FIELD``, ``embedding_size``,
     ``ranking``, ``loss`` and ``out_activation`` resolved from ``output_preset``.
@@ -136,15 +136,17 @@ class NeuCMF0w(ContextRecommender):
         return self._activate_score(output, user, item, context_situation)
 
     def calculate_loss(self, interaction):
-        """Evaluate the configured pointwise loss with the task-specific target.
+        """Evaluate the configured training objective on rows or candidate groups.
 
         Args:
             interaction (Interaction): Encoded examples including binary labels for
                 ranking or raw ratings for regression.
 
         Returns:
-            torch.Tensor: Scalar mean BCE or MSE for the batch.
+            torch.Tensor: Scalar mean loss over rows, valid pairs or candidate groups.
         """
+        if self._grouped:
+            return self._ranking_loss(interaction)
         user = interaction[self.USER_ID]
         item = interaction[self.ITEM_ID]
         context_situation = interaction[self.CONTEXT_SITUATION_ID]

@@ -1,3 +1,3 @@
-"""Implement six combinations of MF and MLP context fusion."""
+"""Implement six NeuCMF variants and context-free NeuMF."""
 
 from deepcarskit.model.neucf import *

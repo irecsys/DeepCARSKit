@@ -1,3 +1,34 @@
+# 3.2.0 - 2027-01-02
+
+Tested on Python 3.11–3.13 with PyTorch 2.6.0 and 2.10.0 (CPU) and the CUDA 12.6 lock.
+
+## Added
+
+- FIT-only negative sampling for BCE with logits, BPR (`topn_bpr`) and sampled or full softmax (`topn_softmax`). Observed BCE remains the default.
+- Configure negative sampling with `num_neg`, `scope`, `low_rating_role` and `softmax_candidates`.
+- NeuMF, a context-free baseline; BPR-MF with `mlp_train: false`.
+- Three examples covering BPR, sampled softmax and BPR-MF.
+- Sampling warnings, epoch counters and resumable `last.pth` checkpoints.
+- `threshold.strict` for exclusive relevance cutoffs and `mlp_context_pooling` for NeuCMF0i and NeuCMFii.
+- `report_uc_split` for Protocol A by history group and `uc_type` in evaluated and skipped query tables.
+- `ranking_constant_parameters()` for exact zero gradients on within-query offsets under BPR and softmax.
+
+## Changed
+
+- With negative sampling off, Protocol A metrics, selected epochs and predictions of existing models and presets are unchanged from 3.1.0.
+- Default `topk` now includes 40 and 50.
+- `protocol_b` computes Top-N TEST results in memory. `save_per_query_metrics` controls file export only.
+- Protocol B uses the full warm truth for MAP and NDCG. Set `protocol_b_formula: recbole` for 3.1 results.
+- New `best_index.json` keys include the output preset and sampling signature.
+
+## Deprecated
+
+- `save_per_uc_metrics` is a deprecated alias for Protocol B with legacy fold exports.
+
+## Fixed
+
+- Invalid preset errors list the accepted choices without the obsolete softmax version promise.
+
 # 3.1.0 - 2027-01-01
 
 - Python 3.11 through 3.13 and PyTorch 2.6 through 2.10 are supported.
@@ -75,9 +106,8 @@ Retrain models and recompute baselines before comparing results. See the
 
 ## Configuration and outputs
 
-- Python 3.9 is required. Torch versions from 1.13.1 through the 2.8 series
-  are supported. CPU and CUDA 11.7 locks use Torch 1.13.1. Only the matching
-  reference environment enforces trained numerical goldens (A-066).
+- Release 3.0.0 required Python 3.9. Its CPU and CUDA 11.7 locks used
+  PyTorch 1.13.1 for reproducible comparisons.
 - Nested options merge recursively. Unknown names, conflicting definitions,
   unsupported features and invalid values raise errors. The YAML loader handles
   scientific notation and repeated file arguments accept paths with spaces.
@@ -96,9 +126,6 @@ Retrain models and recompute baselines before comparing results. See the
 
 ## Examples and verification
 
-The six [examples](../examples/) include a rating run with NeuCMF biases and a
-ranking run through K = 50. Both options are explicit. The defaults remain
-`use_bias: false` and `topk: [10, 20, 30]`. The documented training budget
-remains 50 epochs, patience 10 and evaluation every epoch. The
-[configuration reference](configuration.md) covers the
-accepted keys and enumerated alternatives.
+The original examples included a rating run with NeuCMF biases and a
+ranking run through K = 50. See the [current examples](../examples/) and
+[configuration reference](configuration.md) for supported settings.

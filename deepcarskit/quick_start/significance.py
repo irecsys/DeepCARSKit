@@ -50,21 +50,16 @@ def export_rows(config, evaluator, struct, loader):
     keys = _keys(config, data)
     rating = config["RATING_FIELD"]
     if config["ranking"]:
-        selected, skipped, reasons = [], [], []
-        positive = data.raw[rating].to_numpy(dtype=np.float64) >= np.float64(config["threshold"][rating])
-        for indices in keys.groupby("uc_id", sort=False, observed=False, group_keys=True, dropna=True).indices.values():
-            if (positive[indices] & ~data.cold_item[indices]).any():
-                selected.append(indices[0])
-            else:
-                skipped.append(indices[0])
-                reasons.append("cold_positives_only" if positive[indices].any() else "no_positive")
+        selected = loader.query_rows
         metrics = (evaluator._per_query(struct) if selected else
                    {f"{m}@{k}": [] for m in evaluator.metrics for k in config["topk"]})
         queries = keys.iloc[selected].assign(truth_size=[len(x) for x in loader.positives],
                                              candidates=[data.item_num - 2 - len(x) for x in loader.history],
+                                             uc_type=["old" if h else "new" for h in loader.history],
                                              **metrics)
         _write(folder / "test_per_query.csv.gz", queries, "One eligible UC per fold. " + RANKING)
-        _write(folder / "test_skipped.csv.gz", keys.iloc[skipped].assign(skip_reason=reasons),
+        _write(folder / "test_skipped.csv.gz", keys.iloc[loader.skipped_rows].assign(
+            uc_type=loader.skipped_types, skip_reason=loader.skip_reasons),
                "No positive record or only cold positive items.")
         return
 
@@ -88,15 +83,51 @@ def export_rows(config, evaluator, struct, loader):
            "root mean squared error per UC. Errors blank for zero warm records.")
 
 
+def _aggregate_uc_split(folds):
+    """Pool query counts and average each group's metrics over nonempty folds."""
+    result = {}
+    for stage in folds[0]["uc_split"]:
+        groups = [f["uc_split"][stage] for f in folds]
+        total = sum(g["count"] for pair in groups for g in pair.values())
+        result[stage] = {}
+        for name in ("old", "new"):
+            used = [pair[name] for pair in groups if pair[name]["count"]]
+            count = sum(g["count"] for g in used)
+            metrics = {k: _mean(g["metrics"][k] for g in used) for k in used[0]["metrics"]} if used else {}
+            result[stage][name] = dict(count=count, share=count / total if total else 0.,
+                                       folds=len(used), metrics=metrics)
+    return result
+
+
+def _protocol_b_fold(evaluator, struct):
+    """Reduce unrounded TEST metrics over raw-user groups, with one vote per user."""
+    if struct is None:
+        return {f"{m}@{k}": 0. for m in evaluator.metrics for k in evaluator.config["topk"]}
+    metrics = evaluator._per_query(struct, formula=evaluator.config["protocol_b_formula"])
+    # data.uid is factorized from raw IDs in the loader, including for cold users.
+    users = struct.get("data.uid").detach().cpu().numpy().reshape(-1)
+    return pd.DataFrame(metrics).groupby(users, sort=True).agg(_mean).apply(_mean).to_dict()
+
+
+def _protocol_b(folds, topk):
+    """Combine the user-weighted fold means and derive F1 from aggregate P and R."""
+    result = {key: _mean(row[key] for row in folds) for key in folds[0]}
+    for k in topk:
+        if f"precision@{k}" in result and f"recall@{k}" in result:
+            p, r = result[f"precision@{k}"], result[f"recall@{k}"]
+            result[f"f1@{k}"] = 2 * p * r / (p + r) if p + r else 0.
+    return result
+
+
 def export_users(folder, folds):
-    """Aggregate queries within users and then average users within each fold.
+    """Write per-user averages of Protocol A query columns, independent of reporting.
 
     Args:
         folder (Path): Existing run directory.
         folds (list): Fold records in evaluation order.
 
     Returns:
-        dict: Protocol B means over folds and F1 from aggregate precision and recall.
+        None: Writes the paired TEST user table.
     """
     tables = []
     group = ["dataset", "model", "task", "run_id", "split_seed", "seed", "fold", "user_id"]
@@ -113,12 +144,3 @@ def export_users(folder, folds):
         tables.append(table)
     users = pd.concat(tables, ignore_index=True)
     _write(folder / "test_per_user.csv.gz", users, "Protocol B averages UCs per user per fold. " + RANKING)
-    values = users.groupby("fold", sort=True, observed=False, group_keys=True, dropna=True)[metrics].agg(_mean)
-    values = values.reindex([r["fold"] for r in folds], fill_value=0.)
-    result = values.apply(_mean).to_dict()
-    for key in metrics:
-        other = key.replace("precision@", "recall@")
-        if other != key and other in result:
-            p, r = result[key], result[other]
-            result[key.replace("precision@", "f1@")] = 2 * p * r / (p + r) if p + r else 0.
-    return result

@@ -1,6 +1,6 @@
-# DeepCARSKit 3.1.0. Shipped configuration.
+# DeepCARSKit 3.2.0. Shipped configuration.
 # Each comment gives the type, library default and task/model scope.
-# Both = ranking and rating. All = all eight models. Values below override defaults.
+# Both = ranking and rating. All = all nine models. Values below override defaults.
 # Use true or false for booleans. Strings must be nonempty unless null is allowed.
 
 # --- Local data and labels ---
@@ -37,15 +37,36 @@ LABEL_FIELD: label
 # Read all columns with null. Otherwise map a source such as inter to a nonempty list of column
 # names or "*" for all.
 load_col: null
-# threshold (map, default {rating: 3}, Both/all)
-# Map the rating field to a finite inclusive cutoff for labels, validation draws and rating AUC.
+# threshold (map, default {rating: 3, strict: false}, Both/all)
+# Map the rating field to a finite cutoff for labels, validation draws and rating AUC.
 threshold:
   # threshold.rating (number, default 3, Both/all)
-  # A rating at or above this finite value is positive. The rating task still fits raw values.
+  # The cutoff for relevance is inclusive by default. The rating task still fits raw values.
   rating: 3
+  # threshold.strict (bool, default false, Both/all)
+  # False accepts equality. True requires a rating strictly above the cutoff.
+  strict: false
 # neg_sampling (null, default null, Both/all)
-# Only null is supported. Train on observed records without sampled negatives.
+# Keep RecBole sampling disabled. Use negative_sampling for FIT sampling.
 neg_sampling: null
+# negative_sampling (map, default see below, Top-N/all)
+# FIT sampling is independent of RecBole neg_sampling.
+# negative_sampling.enabled (bool, default false, Top-N/all)
+# Enable for topn_bce. Required and derived for topn_bpr and topn_softmax. Rating rejects true.
+# negative_sampling.num_neg (integer, default 4, Top-N/all)
+# At least 1. Full softmax ignores this setting with a warning when explicit.
+# negative_sampling.scope (string, default uc, Top-N/all)
+# Choices = uc user
+# Exclude rated items in the same raw UC or across the user. NeuMF derives user and rejects explicit uc.
+# negative_sampling.low_rating_role (string, default exclude, Top-N/all)
+# Choices = exclude negative
+# Low rows stay out of random draws. Under negative, retain observed negatives outside the draw budget.
+# negative_sampling.softmax_candidates (string, default sampled, Top-N/all)
+# Choices = sampled full
+# Explicit only with topn_softmax. Full includes all eligible FIT items.
+# negative_sampling:
+#   enabled: true
+#   num_neg: 4
 
 # --- Devices, caching and reproducibility ---
 # gpu_id (integer or string, default 0, Both/all)
@@ -78,7 +99,7 @@ threads_per_process: null
 
 # --- Model and optimization ---
 # model (string, default NeuCMF0w, Both/all)
-# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii
+# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii NeuMF
 # FM uses linear and pairwise terms. DeepFM adds an MLP. NeuCMF suffixes describe MF then MLP
 # context inputs. 0 excludes context, i uses individual conditions, w uses the whole situation.
 model: NeuCMF0w
@@ -86,10 +107,10 @@ model: NeuCMF0w
 # Positive upper limit on passes over FIT. Early stopping may finish sooner.
 epochs: 50
 # train_batch_size (integer, default 500, Both/all)
-# Positive number of FIT interactions per optimizer batch.
+# Count rows for rating and BCE, positive groups for BPR and softmax.
 train_batch_size: 500
 # eval_batch_size (integer, default 409600, Both/all)
-# Positive evaluation budget in scores. Ranking batches contain whole queries.
+# Ranking evaluation batches contain whole queries. Candidate training chunks use at most this many pairs.
 eval_batch_size: 409600
 # learner (string, default adam, Both/all)
 # Choices = adam sgd adagrad rmsprop
@@ -112,28 +133,32 @@ stopping_step: 10
 clip_grad_norm: null
 
 # --- Architecture ---
-# mf_embedding_size (integer, default 64, Both/NeuCMF)
+# mf_embedding_size (integer, default 64, Both/NeuCMF and NeuMF)
 # Positive width for MF vectors when mf_train is true.
 mf_embedding_size: 64
-# mlp_embedding_size (integer, default 64, Both/NeuCMF)
+# mlp_context_pooling (string, default auto, Both/NeuCMF0i+NeuCMFii)
+# Choices = auto mean concat
+# Auto preserves each model. Only NeuCMF0i (concat) and NeuCMFii (mean) allow overrides.
+# mlp_context_pooling: auto
+# mlp_embedding_size (integer, default 64, Both/NeuCMF and NeuMF)
 # Positive width for MLP input vectors when mlp_train is true.
 mlp_embedding_size: 64
-# mlp_hidden_size (list, default [128, 64, 32], Both/DeepFM and NeuCMF)
+# mlp_hidden_size (list, default [128, 64, 32], Both/DeepFM, NeuCMF and NeuMF)
 # Nonempty list of positive layer widths in order, for the active MLP.
 mlp_hidden_size: [128, 64, 32]
-# dropout_prob (number, default 0.1, Both/DeepFM and NeuCMF)
+# dropout_prob (number, default 0.1, Both/DeepFM, NeuCMF and NeuMF)
 # MLP dropout probability in [0, 1]. Zero retains every activation and one drops all during
 # training.
 dropout_prob: 0.1
-# use_bias (bool, default false, Both/NeuCMF)
-# False follows the papers. True adds user, item and context biases before activation. Mode i
-# sums condition biases and w uses one situation bias. The rating intercept starts at the FIT
-# mean when enabled. FM and DeepFM reject true.
+# use_bias (bool, default false, Both/NeuCMF and NeuMF)
+# True adds user and item biases. NeuCMF also sums condition biases in i mode or adds a
+# situation bias in w mode. The rating intercept starts at the FIT mean when enabled.
+# BPR and softmax warn that only item bias affects the loss. FM and DeepFM reject true.
 use_bias: false
-# mf_train (bool, default true, Both/NeuCMF)
+# mf_train (bool, default true, Both/NeuCMF and NeuMF)
 # True builds the MF branch. False omits it and requires mlp_train.
 mf_train: true
-# mlp_train (bool, default true, Both/NeuCMF)
+# mlp_train (bool, default true, Both/NeuCMF and NeuMF)
 # True builds the MLP branch. False omits it and requires mf_train.
 mlp_train: true
 # embedding_size (integer, default 64, Both/FM and DeepFM)
@@ -164,7 +189,7 @@ eval_args:
   group_by: user
   # eval_args.valid_strategy (string, default task dependent, Both/all)
   # Choices = positive_loo rating_loo positive_plus_rating ratio
-  # Omit to select positive_loo for topn_bce or rating_loo for rating. Each user needs at least
+  # Omit to select positive_loo for topn_bce, positive_loo for topn_bpr, positive_loo for topn_softmax or rating_loo for rating. Each user needs at least
   # two outer-training rows. positive_loo draws one random positive across all situations for
   # ranking-focused selection. rating_loo draws one rating of any value for rating prediction
   # and one positive for Top-N. positive_plus_rating draws one positive and, only for rating
@@ -189,19 +214,19 @@ eval_args:
   # Whole-user CV uses disjoint groups.
   order: RO
 # output_preset (string, default topn_bce, Both/all)
-# Choices = topn_bce rating
-# topn_bce ranks with binary labels, BCE and sigmoid. rating fits raw ratings with MSE and
-# leakyrelu by default. Conflicting overrides raise ConfigError. topn_softmax has been rejected since 3.0.
+# Choices = topn_bce topn_bpr topn_softmax rating
+# topn_bce defaults to observed BCE with sigmoid. Sampled BCE uses raw logits.
+# topn_bpr and topn_softmax enable sampling. rating defaults to MSE with leakyrelu.
 # ranking (bool, default preset, Both/all)
-# True for topn_bce and false for rating. Omit to follow output_preset.
+# True for all ranking presets and false for rating. Omit to follow output_preset.
 # threshold_to_binary_label (bool, default preset, Both/all)
-# True for topn_bce and false for rating. Omit to use the preset.
+# True for all ranking presets and false for rating. Omit to use the preset.
 # loss (string, default preset, Both/all)
-# Choices = bce mse
-# bce for binary ranking, mse for raw rating. Other pairings fail validation.
+# Choices = bce bce_logits bpr softmax mse
+# BCE uses logits with sampling. BPR and softmax use scores. Rating uses MSE.
 # out_activation (string, default preset, Both/all)
 # Choices = sigmoid leakyrelu relu gelu identity
-# topn_bce requires sigmoid. Rating accepts leakyrelu (default), relu, gelu or identity for a
+# Use identity with sampling, sigmoid for unsampled topn_bce. Rating accepts leakyrelu (default), relu, gelu or identity for a
 # linear output. Tanh and rating sigmoid are rejected.
 output_preset: topn_bce
 # ranking_valid_metric (string, default Recall@10, Top-N/all)
@@ -214,10 +239,10 @@ ranking_valid_metric: Recall@10
 # positives found, NDCG discounted gain, MRR reciprocal first rank, MAP average precision and
 # Hit any match. Precision and Recall together also produce F1.
 ranking_metrics: [Precision, Recall, NDCG, MRR, MAP]
-# topk (integer or list, default [10, 20, 30], Top-N/all)
+# topk (integer or list, default [10, 20, 30, 40, 50], Top-N/all)
 # One positive integer or distinct positive cutoffs. Short candidate lists are padded with
 # misses, keeping K fixed. Include the cutoff of ranking_valid_metric.
-topk: [10, 20, 30]
+topk: [10, 20, 30, 40, 50]
 # err_valid_metric (string, default MAE, Rating/all)
 # Choose a reported error metric to minimize (MAE, RMSE) or AUC to maximize. VALID uses raw
 # scores.
@@ -268,16 +293,25 @@ output_dir: ./runs_out
 # True scores the selected state once per TEST fold. False builds only FIT and VALID and omits
 # TEST scores and exports.
 evaluate_test: true
+# protocol_b (bool, default false, Top-N/all)
+# Compute user-weighted metrics in memory on the outer holdout. Leave unset for the legacy alias.
+# protocol_b: false
+# protocol_b_formula (string, default carskit, Top-N/all)
+# Choices = carskit recbole
+# Use full truth size for Protocol B MAP and NDCG, or cap it at K with recbole.
+# protocol_b_formula: carskit
+# report_uc_split (bool, default false, Top-N/all)
+# Split Protocol A by nonempty vs empty same-query history at selected VALID and TEST.
+# report_uc_split: false
 # save_per_query_metrics (bool, default false, Top-N/all)
-# True writes paired TEST query, skipped-query and per-user gzip CSVs. False skips these tables.
+# Write paired TEST queries, skipped queries and per-user gzip CSVs independently of protocol_b.
 save_per_query_metrics: false
 # save_rating_predictions (bool, default false, Rating/all)
 # True writes raw and reported TEST predictions plus warm error tables. False skips these
 # tables.
 save_rating_predictions: false
 # save_per_uc_metrics (bool, default false, Top-N/all)
-# True saves per-user-context CSVs and enables Protocol B conversion. False skips this legacy
-# conversion path.
+# Deprecated. True enables Protocol B and legacy fold tables for ranking. Ignored for rating.
 save_per_uc_metrics: false
 
 # --- Additional recognized options (comments only) ---
@@ -287,7 +321,7 @@ save_per_uc_metrics: false
 # epoch. Use an interval within the budget for selection.
 # encoding (string, default utf-8, Both/all)
 # Any registered Python text codec for the local dataset.
-# data_path (string, default dataset, Both/all)
+# data_path (string, default dataset/, Both/all)
 # Nonempty parent directory containing the dataset subdirectory.
 # TIME_FIELD (string, default timestamp, Both/all)
 # Nonempty ordering column name used by temporal RS.
@@ -330,10 +364,10 @@ save_per_uc_metrics: false
 # Optional nonempty list of token fields registered as item ID aliases.
 # benchmark_filename (null, default null, Both/all)
 # Only null is supported. The library constructs its own partitions.
-# use_pretrain (bool, default false, Both/NeuCMF)
+# use_pretrain (bool, default false, Both/NeuCMF and NeuMF)
 # Only false is supported. Train from initialization.
 # double_tower (bool, default false, Both/all)
-# Only false is supported for these eight models.
+# Only false is supported for these nine models.
 # checkpoint_dir (string, default saved, Both/all)
 # Reserved RecBole input. The runner rejects a user override and selects a per-fold location.
 # Set output_dir instead.

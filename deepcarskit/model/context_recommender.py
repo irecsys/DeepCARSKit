@@ -8,16 +8,29 @@ import torch
 import torch.nn as nn
 
 from deepcarskit._vendor.recbole.model.abstract_recommender import AbstractRecommender
+from deepcarskit.model._ranking import _candidate_loss
 from deepcarskit.model.layers import ContextEmbedding, FMEmbedding, fm_fields
 from deepcarskit._vendor.recbole.utils import ModelType, InputType, FeatureSource, FeatureType, set_color, EvaluatorType
 from deepcarskit.model.layers import FMFirstOrderLinear
 from deepcarskit.utils import build_activation
 
+
+class _Scores(nn.Module):
+    """Adapt model-specific forward signatures to one Interaction interface."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, batch):
+        return self.model.predict(batch)
+
+
 class ContextRecommender(AbstractRecommender):
     """Connect RecBole interactions to FIT vocabularies and explicit task targets.
 
-    The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-    preset fits raw ratings with MSE and a configurable output activation.
+    By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+    ranking losses use raw scores. Rating fits raw values with MSE.
     Shared settings include ``model``, ``device``, ``USER_ID_FIELD``, ``ITEM_ID_FIELD``,
     ``CONTEXT_SITUATION_FIELD``, ``LABEL_FIELD``, ``RATING_FIELD``, ``embedding_size``,
     ``ranking``, ``loss`` and ``out_activation`` resolved from ``output_preset``.
@@ -43,7 +56,10 @@ class ContextRecommender(AbstractRecommender):
         self.CONTEXT_SITUATION_ID = config['CONTEXT_SITUATION_FIELD']
 
         self.LABEL = config["LABEL_FIELD"] if config["ranking"] else config["RATING_FIELD"]
-        self.loss = {"bce": nn.BCELoss, "mse": nn.MSELoss}[config["loss"]]()
+        self._grouped = config["loss"] in ("bpr", "softmax")
+        if not self._grouped:
+            self.loss = {"bce": nn.BCELoss, "mse": nn.MSELoss,
+                         "bce_logits": nn.BCEWithLogitsLoss}[config["loss"]]()
         self.actfun = build_activation(config["out_activation"])
 
         # Use exactly the atomic token fields validated by the data loader.
@@ -137,6 +153,21 @@ class ContextRecommender(AbstractRecommender):
 
         self.first_order_linear = FMFirstOrderLinear(config, dataset)
 
+    def ranking_constant_parameters(self) -> dict[str, torch.Tensor]:
+        """Declare within-query constants to cancel during BPR and softmax training.
+
+        Returns:
+            dict[str, torch.Tensor]: Model-relative parameter names mapped to
+            differentiable replacements for candidate scoring. The default leaves
+            all parameters intact. Use a zero multiplier for a shared offset.
+        """
+        return {}
+
+    def _ranking_loss(self, interaction):
+        """Use the shared candidate scorer for BPR and both softmax modes."""
+        return _candidate_loss(_Scores(self), interaction, item_field=self.ITEM_ID,
+                               loss=self.config["loss"], limit=self.config["eval_batch_size"])
+
     def embed_float_fields(self, float_fields, embed=True):
         """Scale numeric feature embeddings by their input values.
 
@@ -163,6 +194,19 @@ class ContextRecommender(AbstractRecommender):
 
         return float_embedding
 
+    def _mlp_input_width(self, default):
+        """Resolve atomic pooling and count the user, item and context input widths."""
+        mode = self.config["mlp_context_pooling"]
+        self._mean_context = (default if mode == "auto" else mode) == "mean"
+        return (2 + (1 if self._mean_context else self.n_contexts_dim)) * self.mlp_embedding_size
+
+    def _mlp_context(self, conditions):
+        """Pool independent condition embeddings in dataset order for the MLP."""
+        parts = [table(conditions[i]) for i, table in enumerate(self.context_dimensions_mlp_embedding)]
+        if self._mean_context:
+            return torch.stack(parts, dim=1).mean(dim=1)
+        return torch.cat(parts, dim=-1) if len(parts) > 1 else parts[0]
+
     def _init_bias(self, fit, atomic):
         """Allocate zero-initialized entity and context biases when enabled."""
         self.use_bias = self.config["use_bias"]
@@ -172,6 +216,8 @@ class ContextRecommender(AbstractRecommender):
         self.user_bias = ContextEmbedding(self.n_users, 1)
         self.item_bias = ContextEmbedding(self.n_items, 1)
         sizes = self.n_contexts_conditions if atomic else [self.n_context_situation]
+        if atomic is None:  # Context-free NeuMF has only user and item biases.
+            sizes = []
         self.context_bias = nn.ModuleList(ContextEmbedding(n, 1) for n in sizes)
         for table in (self.user_bias, self.item_bias, *self.context_bias):
             nn.init.zeros_(table.weight)

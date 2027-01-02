@@ -1,0 +1,32 @@
+# DeepCARSKit 3.2.0. Standalone CPU example, one epoch per fold.
+# Sampled softmax compares each positive with up to four random negatives.
+# dataset (string, default depaulmovie, Both/all)
+dataset: tripadvisor
+# model (string, default NeuCMF0w, Both/all)
+# Choices = FM DeepFM NeuCMF0w NeuCMFw0 NeuCMFww NeuCMF0i NeuCMFi0 NeuCMFii NeuMF
+model: FM
+# output_preset (string, default topn_bce, Both/all)
+# Choices = topn_bce topn_bpr topn_softmax rating
+output_preset: topn_softmax
+# negative_sampling (map, default see below, Top-N/all)
+negative_sampling:
+  # negative_sampling.softmax_candidates (string, default sampled, Top-N/all)
+  # Choices = sampled full
+  softmax_candidates: sampled
+# epochs (integer, default 50, Both/all)
+epochs: 1
+# seed (integer, default 2022, Both/all)
+seed: 2022
+# split_seed (integer, default 2022, Both/all)
+split_seed: 2022
+# use_gpu (bool, default true, Both/all)
+use_gpu: false
+# threads_per_process (null or integer, default null, Both/all)
+threads_per_process: 1
+# eval_args (map, default within-user CV 5, Both/all)
+eval_args:
+  # eval_args.split (map, default {CV: 5, num_processes: 1}, Both/all)
+  # Choices = CV RS
+  # eval_args.split.CV (integer, default 5, Both/all)
+  # eval_args.split.num_processes (integer, default 1, Both/all)
+  split: {CV: 5, num_processes: 1}

@@ -12,24 +12,24 @@ Yong Zheng, Gonzalo Florez Arias. "A Family of Neural Contextual Matrix Factoriz
 
 Notes
 -----
-Use mean-pooled condition embeddings in both the MF and MLP towers.
+Mean-pool the MF conditions and default to mean pooling in the MLP.
 """
 
 import torch
 import torch.nn as nn
 from torch.nn.init import normal_
 
-from deepcarskit.model.context_recommender import ContextRecommender
+from deepcarskit.model.neucf._base import _NeuralRecommender
 from deepcarskit.model.layers import ContextEmbedding
 from deepcarskit._vendor.recbole.model.layers import MLPLayers
 from deepcarskit._vendor.recbole.utils import InputType, EvaluatorType
 
 
-class NeuCMFii(ContextRecommender):
-    """Use mean-pooled condition embeddings in both the MF and MLP towers.
+class NeuCMFii(_NeuralRecommender):
+    """Mean-pool the MF conditions and default to mean pooling in the MLP.
 
-    The topn_bce preset fits binary labels with BCE and sigmoid. The rating
-    preset fits raw ratings with MSE and a configurable output activation.
+    By default topn_bce fits binary labels with BCE and sigmoid. With sampling,
+    ranking losses use raw scores. Rating fits raw values with MSE.
     Shared settings include ``model``, ``device``, ``USER_ID_FIELD``, ``ITEM_ID_FIELD``,
     ``CONTEXT_SITUATION_FIELD``, ``LABEL_FIELD``, ``RATING_FIELD``, ``embedding_size``,
     ``ranking``, ``loss`` and ``out_activation`` resolved from ``output_preset``.
@@ -71,10 +71,6 @@ class NeuCMFii(ContextRecommender):
         self.mlp_pretrain_path = config['mlp_pretrain_path']
 
         # define layers and loss
-        # Pooling design:
-        # instead of concatenating one embedding per context dimension and inflating the final width,
-        # we keep user/item embeddings at the original YAML sizes and fuse multiple context embeddings
-        # by mean pooling in both MF and MLP branches.
         if not (self.mf_train or self.mlp_train):
             raise ValueError("Enable mf_train or mlp_train")
         num_mf_towers = 3
@@ -88,7 +84,8 @@ class NeuCMFii(ContextRecommender):
             self.item_mlp_embedding = nn.Embedding(self.n_items, self.mlp_embedding_size, padding_idx=0)
             self.context_dimensions_mlp_embedding = nn.ModuleList(
                 ContextEmbedding(n, self.mlp_embedding_size) for n in self.n_contexts_conditions)
-            self.mlp_layers = MLPLayers([3 * self.mlp_embedding_size] + self.mlp_hidden_size, self.dropout_prob)
+            width = self._mlp_input_width("mean")
+            self.mlp_layers = MLPLayers([width] + self.mlp_hidden_size, self.dropout_prob)
             self.mlp_layers.logger = None
         if self.mf_train and self.mlp_train:
             self.predict_layer = nn.Linear(num_mf_towers * self.mf_embedding_size + self.mlp_hidden_size[-1], 1)
@@ -143,14 +140,7 @@ class NeuCMFii(ContextRecommender):
         if self.mlp_train:
             user_mlp_e = self.user_mlp_embedding(user)
             item_mlp_e = self.item_mlp_embedding(item)
-            # Build one MLP context embedding per context dimension, then fuse them by mean pooling.
-            # This produces a single pooled context vector with width mlp_embedding_size.
-            context_situation_e = []
-            for i in range(0, self.n_contexts_dim):
-                condition = context_situation_list[i]
-                context_situation_e.append(self.context_dimensions_mlp_embedding[i](condition))
-            # Mean pooling keeps the MLP context branch aligned with the YAML-configured mlp_embedding_size.
-            context_situation_e = torch.stack(context_situation_e, dim=1).mean(dim=1)
+            context_situation_e = self._mlp_context(context_situation_list)
             mlp_output = self.mlp_layers(torch.cat((user_mlp_e, item_mlp_e, context_situation_e), -1))  # [batch_size, layers[-1]]
 
         if self.mf_train and self.mlp_train:
@@ -164,15 +154,17 @@ class NeuCMFii(ContextRecommender):
         return self._activate_score(output, user, item, context_situation_list)
 
     def calculate_loss(self, interaction):
-        """Evaluate the configured pointwise loss with the task-specific target.
+        """Evaluate the configured training objective on rows or candidate groups.
 
         Args:
             interaction (Interaction): Encoded examples including binary labels for
                 ranking or raw ratings for regression.
 
         Returns:
-            torch.Tensor: Scalar mean BCE or MSE for the batch.
+            torch.Tensor: Scalar mean loss over rows, valid pairs or candidate groups.
         """
+        if self._grouped:
+            return self._ranking_loss(interaction)
         user = interaction[self.USER_ID]
         item = interaction[self.ITEM_ID]
         context_situation_list = self.getContextSituationList(interaction, self.CONTEXTS)

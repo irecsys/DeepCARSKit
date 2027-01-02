@@ -4,6 +4,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+from deepcarskit.config._relevance import is_positive
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupKFold
@@ -69,11 +70,9 @@ def encode_fold(data, fit, *held):
             frame[key] = frame[key].astype(np.float64).fillna(fill)
         if config["ranking"]:
             rating = config["RATING_FIELD"]
-            threshold = np.float64(config["threshold"][rating])
-            values = frame[rating]
             label = config["LABEL_FIELD"]
             part.set_field_property(label, FeatureType.FLOAT, data.field2source[rating], 1)
-            frame[label] = (values >= threshold).astype(float)
+            frame[label] = is_positive(frame[rating], config).astype(float)
         for key, (lo, hi) in scales.items():
             frame[key] = (frame[key] - lo) / (hi - lo) if hi > lo else 0.
         part.inter_feat = part._dataframe_to_interaction(frame)
@@ -145,8 +144,7 @@ def inner_indices(data, train, fold):
     strategy = args["valid_strategy"]
     rng = np.random.RandomState(config["split_seed"] + fold)
     rating = config["RATING_FIELD"]
-    values = data.inter_feat[rating].to_numpy(dtype=np.float64)
-    threshold = np.float64(config["threshold"][rating])
+    positive = is_positive(data.inter_feat[rating], config)
     groups = frame.groupby(data.uid_field, sort=True, observed=False, group_keys=True, dropna=True).groups
     protected = [data.uid_field, data.iid_field, *data.context_dims, config["CONTEXT_SITUATION_FIELD"]]
     remaining = [(data.inter_feat[key].to_numpy(), Counter(frame[key])) for key in protected]
@@ -170,7 +168,7 @@ def inner_indices(data, train, fold):
                 count("eligibility_skips")
                 continue
             wanted = min(n - 1, max(1, int(n * args["valid_ratio"]))) if ratio else 1
-            pool = [i for i in ids if i not in chosen and (kind == "rating" or values[i] >= threshold)]
+            pool = [i for i in ids if i not in chosen and (kind == "rating" or positive[i])]
             count("eligibility_skips", max(0, wanted - len(pool)))
             needed = min(len(pool), wanted)
             # Uniform sampling without replacement. Never trade away FIT support.
@@ -203,7 +201,7 @@ def _evaluated(part):
     """Align coverage with ranking's warm positive queries or warm rating errors."""
     if part.config["ranking"]:
         key = part.config["RATING_FIELD"]
-        return part.raw.loc[~part.cold_item & part.raw[key].astype(np.float64).ge(np.float64(part.config["threshold"][key]))]
+        return part.raw.loc[~part.cold_item & is_positive(part.raw[key], part.config)]
     return part.raw.loc[~(part.cold_user | part.cold_item)]
 
 
@@ -232,8 +230,8 @@ def _valid_coverage(fit, valid, test, report):
     if not fit.config["ranking"]:
         key = fit.config["RATING_FIELD"]
         for name, part in (("valid", valid), ("fit", fit)):
-            threshold = np.float64(fit.config["threshold"][key])
-            report[name + "_positive_share"] = float(part.raw[key].astype(np.float64).ge(threshold).mean()) if len(part.raw) else None
+            positive = is_positive(part.raw[key], fit.config)
+            report[name + "_positive_share"] = float(positive.mean()) if len(positive) else None
             report[name + "_rating_distribution"] = {
                 str(value): int(n) for value, n in part.raw[key].value_counts().sort_index().items()}
         report["positive_share_delta_pp"] = (
@@ -279,7 +277,7 @@ def _split_counts(data, fit, valid, held):
     if data.config["ranking"]:
         rating = data.config["RATING_FIELD"]
         values = raw[rating].astype(np.float64).fillna(fit.fill_values[rating])
-        warm &= values.ge(np.float64(data.config["threshold"][rating])).to_numpy()
+        warm &= is_positive(values, data.config)
     else:
         warm &= raw[uid].isin(fit.raw[uid]).to_numpy()
     observed = set(raw[uid].to_numpy()[held[warm[held]]])

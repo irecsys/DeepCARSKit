@@ -7,7 +7,7 @@
     <title>Index &#8212; DeepCARSKit API</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
     <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=36336377" />
-    <script src="_static/documentation_options.js?v=e781a39a"></script>
+    <script src="_static/documentation_options.js?v=3b60e411"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <link rel="index" title="Index" href="#" />
@@ -78,6 +78,8 @@
 </li>
         <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.__init__">(deepcarskit.data.dataset.dataset.Dataset method)</a>
 </li>
+        <li><a href="data.html#deepcarskit.data.negative_sampler.NegativeSampler.__init__">(deepcarskit.data.negative_sampler.NegativeSampler method)</a>
+</li>
         <li><a href="evaluator.html#deepcarskit.evaluator.base_metric.AbstractMetric.__init__">(deepcarskit.evaluator.base_metric.AbstractMetric method)</a>
 </li>
         <li><a href="evaluator.html#deepcarskit.evaluator.base_metric.LossMetric.__init__">(deepcarskit.evaluator.base_metric.LossMetric method)</a>
@@ -111,6 +113,8 @@
         <li><a href="model.html#deepcarskit.model.neucf.neucmfw0.NeuCMFw0.__init__">(deepcarskit.model.neucf.neucmfw0.NeuCMFw0 method)</a>
 </li>
         <li><a href="model.html#deepcarskit.model.neucf.neucmfww.NeuCMFww.__init__">(deepcarskit.model.neucf.neucmfww.NeuCMFww method)</a>
+</li>
+        <li><a href="model.html#deepcarskit.model.neucf.neumf.NeuMF.__init__">(deepcarskit.model.neucf.neumf.NeuMF method)</a>
 </li>
         <li><a href="quick_start.html#deepcarskit.quick_start.references.FixedPredictor.__init__">(deepcarskit.quick_start.references.FixedPredictor method)</a>
 </li>
@@ -188,6 +192,8 @@
 </li>
         <li><a href="model.html#deepcarskit.model.neucf.neucmfww.NeuCMFww.calculate_loss">(deepcarskit.model.neucf.neucmfww.NeuCMFww method)</a>
 </li>
+        <li><a href="model.html#deepcarskit.model.neucf.neumf.NeuMF.calculate_loss">(deepcarskit.model.neucf.neumf.NeuMF method)</a>
+</li>
       </ul></li>
       <li><a href="evaluator.html#deepcarskit.evaluator.base_metric.AbstractMetric.calculate_metric">calculate_metric() (deepcarskit.evaluator.base_metric.AbstractMetric method)</a>
 </li>
@@ -199,10 +205,10 @@
 </li>
       <li><a href="trainer.html#deepcarskit.trainer.trainer.CARSTrainer">CARSTrainer (class in deepcarskit.trainer.trainer)</a>
 </li>
-      <li><a href="config.html#deepcarskit.config.schema.check_names">check_names() (in module deepcarskit.config.schema)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="config.html#deepcarskit.config.schema.check_names">check_names() (in module deepcarskit.config.schema)</a>
+</li>
       <li><a href="evaluator.html#deepcarskit.evaluator.collector.CARSCollector.clear">clear() (deepcarskit.evaluator.collector.CARSCollector method)</a>
 </li>
       <li><a href="model.html#deepcarskit.model.context_recommender.ContextRecommender.concat_embed_input_fields">concat_embed_input_fields() (deepcarskit.model.context_recommender.ContextRecommender method)</a>
@@ -323,6 +329,13 @@
 
       <ul>
         <li><a href="data.html#module-deepcarskit.data.folds">module</a>
+</li>
+      </ul></li>
+      <li>
+    deepcarskit.data.negative_sampler
+
+      <ul>
+        <li><a href="data.html#module-deepcarskit.data.negative_sampler">module</a>
 </li>
       </ul></li>
       <li>
@@ -465,6 +478,13 @@
 
       <ul>
         <li><a href="model.html#module-deepcarskit.model.neucf.neucmfww">module</a>
+</li>
+      </ul></li>
+      <li>
+    deepcarskit.model.neucf.neumf
+
+      <ul>
+        <li><a href="model.html#module-deepcarskit.model.neucf.neumf">module</a>
 </li>
       </ul></li>
       <li>
@@ -670,8 +690,6 @@
 </li>
       <li><a href="model.html#deepcarskit.model.layers.FMFirstOrderLinear">FMFirstOrderLinear (class in deepcarskit.model.layers)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="model.html#deepcarskit.model.fms.deepfm.DeepFM.forward">forward() (deepcarskit.model.fms.deepfm.DeepFM method)</a>
 
       <ul>
@@ -693,7 +711,11 @@
 </li>
         <li><a href="model.html#deepcarskit.model.neucf.neucmfww.NeuCMFww.forward">(deepcarskit.model.neucf.neucmfww.NeuCMFww method)</a>
 </li>
+        <li><a href="model.html#deepcarskit.model.neucf.neumf.NeuMF.forward">(deepcarskit.model.neucf.neumf.NeuMF method)</a>
+</li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="quick_start.html#deepcarskit.quick_start.references.FixedPredictor.full_sort_predict">full_sort_predict() (deepcarskit.quick_start.references.FixedPredictor method)</a>
 </li>
       <li><a href="data.html#deepcarskit.data.dataloader.general_dataloader.FullSortEvalDataLoader">FullSortEvalDataLoader (class in deepcarskit.data.dataloader.general_dataloader)</a>
@@ -874,6 +896,8 @@
 </li>
         <li><a href="data.html#module-deepcarskit.data.folds">deepcarskit.data.folds</a>
 </li>
+        <li><a href="data.html#module-deepcarskit.data.negative_sampler">deepcarskit.data.negative_sampler</a>
+</li>
         <li><a href="data.html#module-deepcarskit.data.utils">deepcarskit.data.utils</a>
 </li>
         <li><a href="evaluator.html#module-deepcarskit.evaluator">deepcarskit.evaluator</a>
@@ -914,6 +938,8 @@
 </li>
         <li><a href="model.html#module-deepcarskit.model.neucf.neucmfww">deepcarskit.model.neucf.neucmfww</a>
 </li>
+        <li><a href="model.html#module-deepcarskit.model.neucf.neumf">deepcarskit.model.neucf.neumf</a>
+</li>
         <li><a href="quick_start.html#module-deepcarskit.quick_start">deepcarskit.quick_start</a>
 </li>
         <li><a href="quick_start.html#module-deepcarskit.quick_start.outputs">deepcarskit.quick_start.outputs</a>
@@ -951,6 +977,8 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="data.html#deepcarskit.data.negative_sampler.NegativeSampler">NegativeSampler (class in deepcarskit.data.negative_sampler)</a>
+</li>
       <li><a href="model.html#deepcarskit.model.neucf.neucmf0i.NeuCMF0i">NeuCMF0i (class in deepcarskit.model.neucf.neucmf0i)</a>
 </li>
       <li><a href="model.html#deepcarskit.model.neucf.neucmf0w.NeuCMF0w">NeuCMF0w (class in deepcarskit.model.neucf.neucmf0w)</a>
@@ -964,6 +992,8 @@
       <li><a href="model.html#deepcarskit.model.neucf.neucmfw0.NeuCMFw0">NeuCMFw0 (class in deepcarskit.model.neucf.neucmfw0)</a>
 </li>
       <li><a href="model.html#deepcarskit.model.neucf.neucmfww.NeuCMFww">NeuCMFww (class in deepcarskit.model.neucf.neucmfww)</a>
+</li>
+      <li><a href="model.html#deepcarskit.model.neucf.neumf.NeuMF">NeuMF (class in deepcarskit.model.neucf.neumf)</a>
 </li>
       <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.non_seq_fields">non_seq_fields (deepcarskit.data.dataset.dataset.Dataset property)</a>
 </li>
@@ -1018,6 +1048,8 @@
 </li>
         <li><a href="model.html#deepcarskit.model.neucf.neucmfww.NeuCMFww.predict">(deepcarskit.model.neucf.neucmfww.NeuCMFww method)</a>
 </li>
+        <li><a href="model.html#deepcarskit.model.neucf.neumf.NeuMF.predict">(deepcarskit.model.neucf.neumf.NeuMF method)</a>
+</li>
         <li><a href="quick_start.html#deepcarskit.quick_start.references.FixedPredictor.predict">(deepcarskit.quick_start.references.FixedPredictor method)</a>
 </li>
       </ul></li>
@@ -1031,16 +1063,22 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="model.html#deepcarskit.model.context_recommender.ContextRecommender.ranking_constant_parameters">ranking_constant_parameters() (deepcarskit.model.context_recommender.ContextRecommender method)</a>
+
+      <ul>
+        <li><a href="model.html#deepcarskit.model.fms.deepfm.DeepFM.ranking_constant_parameters">(deepcarskit.model.fms.deepfm.DeepFM method)</a>
+</li>
+      </ul></li>
       <li><a href="evaluator.html#deepcarskit.evaluator.protocol.rating_metrics">rating_metrics() (in module deepcarskit.evaluator.protocol)</a>
 </li>
       <li><a href="trainer.html#deepcarskit.trainer.diagnostics.relative_gain">relative_gain() (in module deepcarskit.trainer.diagnostics)</a>
 </li>
       <li><a href="utils.html#deepcarskit.utils.logger.RemoveColorFilter">RemoveColorFilter (class in deepcarskit.utils.logger)</a>
 </li>
-      <li><a href="trainer.html#deepcarskit.trainer.diagnostics.report">report() (in module deepcarskit.trainer.diagnostics)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="trainer.html#deepcarskit.trainer.diagnostics.report">report() (in module deepcarskit.trainer.diagnostics)</a>
+</li>
       <li><a href="config.html#deepcarskit.config.configurator.resolve_output">resolve_output() (in module deepcarskit.config.configurator)</a>
 </li>
       <li><a href="trainer.html#deepcarskit.trainer.trainer.CARSTrainer.resume_checkpoint">resume_checkpoint() (deepcarskit.trainer.trainer.CARSTrainer method)</a>
@@ -1055,6 +1093,8 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="data.html#deepcarskit.data.negative_sampler.NegativeSampler.sample">sample() (deepcarskit.data.negative_sampler.NegativeSampler method)</a>
+</li>
       <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.save">save() (deepcarskit.data.dataset.dataset.Dataset method)</a>
 </li>
       <li><a href="trainer.html#deepcarskit.trainer.trainer.CARSTrainer.save_best_per_uc">save_best_per_uc() (deepcarskit.trainer.trainer.CARSTrainer method)</a>
@@ -1067,10 +1107,10 @@
 </li>
       <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.seq_fields">seq_fields (deepcarskit.data.dataset.dataset.Dataset property)</a>
 </li>
-      <li><a href="utils.html#deepcarskit.utils.logger.set_color">set_color() (in module deepcarskit.utils.logger)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="utils.html#deepcarskit.utils.logger.set_color">set_color() (in module deepcarskit.utils.logger)</a>
+</li>
       <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.set_field_property">set_field_property() (deepcarskit.data.dataset.dataset.Dataset method)</a>
 </li>
       <li><a href="data.html#deepcarskit.data.dataset.dataset.Dataset.shuffle">shuffle() (deepcarskit.data.dataset.dataset.Dataset method)</a>
